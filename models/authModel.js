@@ -2,16 +2,6 @@ const {db} = require('../utils/db/db')
 const pswdHash = require('../utils/hashPswd')
 const jwt = require('../utils/jwt/jwt')
 
-exports.test = () => {
-    db.query('SELECT NOW() as now', (err, res) => {
-        if (err) {
-          console.log(err.stack)
-        } else {
-          console.log(res.rows[0])
-        }
-    })
-}
-
 exports.login = (email, pswd, callback) => {
     db.query('SELECT auth.userid, auth.password FROM auth FULL OUTER JOIN users ON auth.userid = users.userid WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)',
     [email], (err, res) => {

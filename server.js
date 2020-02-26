@@ -5,6 +5,7 @@ const app = express()
 const {db} = require('./utils/db/db')
 const {config} = require('./config')
 
+const advertsRouter = require('./routes/adverts')
 const authRouter = require('./routes/auth')
 const userRouter = require('./routes/user')
 
@@ -41,6 +42,7 @@ app.use((req, res, next) => {
     }
 })
 
+app.use('/adverts', advertsRouter)
 app.use('/auth', authRouter)
 app.use('/user', userRouter)
 

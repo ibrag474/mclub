@@ -30,7 +30,7 @@ exports.register = (req, res) => {
                 }
             })
         } else {
-            res.status(500).json({
+            res.status(403).json({
                 "error": {
                     "message": "Failed to register new user.",
                     "exception": err
