@@ -8,6 +8,6 @@ const authController = require('../controllers/authController')
 //POST
 router.post('/login', authController.login)
 router.post('/register', authController.register)
-router.post('/register', authController.activation)
+router.post('/activation', authController.activation)
 
 module.exports = router

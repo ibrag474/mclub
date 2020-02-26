@@ -4,10 +4,10 @@ const jwt = require('./utils/jwt/jwt')
 const app = express()
 const {db} = require('./utils/db/db')
 const {config} = require('./config')
-/*
+
 const authRouter = require('./routes/auth')
-const userRouter = require('./routes/user'))
-*/
+const userRouter = require('./routes/user')
+
 app.use(bp.json())
 app.use(bp.urlencoded({extended: false}))
 
@@ -40,10 +40,10 @@ app.use((req, res, next) => {
         })
     }
 })
-/*
+
 app.use('/auth', authRouter)
 app.use('/user', userRouter)
-*/
+
 app.listen(config.port, config.domain, () => {
     console.log(`Mclub running on port ${config.port}`)
 })
