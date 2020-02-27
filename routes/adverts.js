@@ -4,8 +4,16 @@ const router = express.Router()
 const advertsController = require('../controllers/advertsController')
 
 //GET
+router.get('/', advertsController.getAdvertsByCategory)
+router.get('/advert', advertsController.getAdvert)
 
 //POST
 router.post('/advert', advertsController.postAdvert)
+
+//PUT
+router.put('/advert?:id', advertsController.editAdvert)
+
+//DELETE
+router.delete('/advert?:id', advertsController.deleteAdvert)
 
 module.exports = router

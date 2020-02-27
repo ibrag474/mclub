@@ -1,5 +1,37 @@
 const {db} = require('../utils/db/db')
 
+exports.getAdvertsByCategory = (details, callback) => {
+    const query = {
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts WHERE category = $1",
+        values: [details.category]
+    }
+    db.query(query, (err, adverts) => {
+        if (!err) {
+            callback(null, adverts.rows)
+        } else {
+            console.log(err)
+            callback("Failed to load adverts.", null)
+        }
+    })
+}
+
+exports.getAdvert = (details, callback) => {
+    const query = {
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents, users.name FROM adverts \
+        INNER JOIN users ON adverts.userid = users.userid WHERE adverts.advertid = $1",
+        values: [details.advertid]
+    }
+
+    db.query(query, (err, advert) => {
+        if (!err) {
+            callback(null, advert.rows[0])
+        } else {
+            console.log(err)
+            callback("Failed to load advert.", null)
+        }
+    })
+}
+
 exports.postAdvert = (user, details, callback) => {
     db.query('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category= $3', 
     [details.title, details.description, details.category], (err, res) => {
@@ -23,6 +55,42 @@ exports.postAdvert = (user, details, callback) => {
         } else {
             console.log(err)
             callback("Try again later.", null)
+        }
+    })
+}
+
+exports.editAdvert = (user, details, callback) => {
+    db.query('SELECT advertid FROM adverts WHERE advertid = $1 AND userid = $2',
+    [details.advertid, user.userid], (err, res) => {
+        if (!err) {
+            if (res.rowCount == 1) {
+                const query = {
+                    text: "UPDATE adverts SET title = $1, description = $2, priceincents = $3 WHERE advertid = $4",
+                    values: [details.title, details.description, details.priceincents, res.rows[0].advertid]
+                }
+                db.query(query, (err, success) => {
+                    if (!err) {
+                        callback(null, "Advert updated successfully.")
+                    } else {
+                        callback(err, null)
+                    }
+                })
+            } else callback("Incorrect advert id.", null)
+        }
+    })
+}
+
+exports.deleteAdvert = (user, details, callback) => {
+    const query = {
+        text: "DELETE FROM adverts WHERE userid = $1 AND advertid = $2",
+        values: [user.userid, details]
+    }
+    db.query(query, (err, success) => {
+        if (!err) {
+            callback(null, "Advert deleted successfully.")
+        } else {
+            console.log(err)
+            callback("Failed to delete advert.", null)
         }
     })
 }

@@ -1,18 +1,73 @@
 const advertsModel = require('../models/advertsModel')
 
+exports.getAdvertsByCategory = (req, res) => {
+    const details = req.body.advert
+    if (checkProperties(["category"], details)) {
+        advertsModel.getAdvertsByCategory(details, (err, adverts) => {
+            if (!err) {
+                res.json({ adverts: adverts })
+            } else {
+                res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
+            }
+        })
+    }
+}
+
+exports.getAdvert = (req, res) => {
+    const details = req.body.advert
+    if (checkProperties(["advertid"], details)) {
+        advertsModel.getAdvert(details, (err, advert) => {
+            if (!err) {
+                res.json({ advert: advert })
+            } else {
+                res.status(404).json({ error: { message: "Failed to load advert.", exception: err } });
+            }
+        })
+    }
+}
+
 exports.postAdvert = (req, res) => {
     const details = req.body.advert
     const props = ["title", "description", "category", "priceincents"]
     if (checkProperties(props, details)) {
         advertsModel.postAdvert(req.user, details, (err, message) => {
             if (!err) {
-                res.json({success: {message: message}})
+                res.json({ success: { message: message } })
             } else {
-                res.status(403).json({error: {message: "Failed to create advert.", exception: err}});
+                res.status(403).json({ error: { message: "Failed to create advert.", exception: err } });
             }
         })
     } else {
-        res.status(400).json({error: {message: "Missing properties."}})
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
+}
+
+exports.editAdvert = (req, res) => {
+    const details = req.body.advert
+    details.advertid = req.query.id
+    const props = ["title", "description", "priceincents"]
+    if (checkProperties(props, details)) {
+        advertsModel.editAdvert(req.user, details, (err, message) => {
+            if (!err) {
+                res.json({ success: { message: message } })
+            } else {
+                console.log(err)
+                res.status(403).json({ error: { message: "Failed to edit advert." } });
+            }
+        })
+    }
+}
+
+exports.deleteAdvert = (req, res) => {
+    const details = req.query.id
+    if (details != null) {
+        advertsModel.deleteAdvert(req.user, details, (err, message) => {
+            if (!err) {
+                res.json({ success: { message: message } })
+            } else {
+                res.status(403).json({ error: { message: "Failed to delete advert.", exception: err} });
+            }
+        })
     }
 }
 
