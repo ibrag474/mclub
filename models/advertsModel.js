@@ -1,5 +1,27 @@
 const {db} = require('../utils/db/db')
 
+exports.searchAdverts = (details, callback) => {
+    const query = {
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts \
+        WHERE description LIKE $1",
+        values: [details.query]
+    }
+    if (details.category != null) {
+        console.log("category is not null")
+        query.text += " AND category = $2"
+        query.values.push(details.category)
+        console.log(query.text)
+    }
+    db.query(query, (err, adverts) => {
+        if (!err) {
+            callback(null, adverts.rows)
+        } else {
+            console.log(err)
+            callback("Failed to run search", null)
+        }
+    })
+}
+
 exports.getAdvertsByCategory = (details, callback) => {
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts WHERE category = $1",
@@ -21,7 +43,6 @@ exports.getAdvert = (details, callback) => {
         INNER JOIN users ON adverts.userid = users.userid WHERE adverts.advertid = $1",
         values: [details.advertid]
     }
-
     db.query(query, (err, advert) => {
         if (!err) {
             callback(null, advert.rows[0])

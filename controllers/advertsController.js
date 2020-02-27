@@ -1,5 +1,20 @@
 const advertsModel = require('../models/advertsModel')
 
+exports.searchAdverts = (req, res) => {
+    const details = req.body.advert
+    if (checkProperties(["query"], details)) {
+        advertsModel.searchAdverts(details, (err, adverts) => {
+            if (!err) {
+                res.json({ adverts: adverts })
+            } else {
+                res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
+            }
+        })
+    } else {
+        res.status(403).json("No search query.")
+    }
+}
+
 exports.getAdvertsByCategory = (req, res) => {
     const details = req.body.advert
     if (checkProperties(["category"], details)) {
