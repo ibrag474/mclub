@@ -1,6 +1,7 @@
 const {db} = require('../utils/db/db')
 
 exports.searchAdverts = (details, callback) => {
+    details.query = '%' + details.query + '%'
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts \
         WHERE description LIKE $1",

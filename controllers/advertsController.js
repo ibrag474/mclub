@@ -1,22 +1,27 @@
 const advertsModel = require('../models/advertsModel')
 
 exports.searchAdverts = (req, res) => {
-    const details = req.body.advert
+    const details = req.query
+    console.log(details)
     if (checkProperties(["query"], details)) {
-        advertsModel.searchAdverts(details, (err, adverts) => {
-            if (!err) {
-                res.json({ adverts: adverts })
-            } else {
-                res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
-            }
-        })
+        if (details.query != "") {
+            advertsModel.searchAdverts(details, (err, adverts) => {
+                if (!err) {
+                    res.json({ adverts: adverts })
+                } else {
+                    res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
+                }
+            })
+        } else {
+            res.json({adverts: []})
+        }
     } else {
-        res.status(403).json("No search query.")
+        res.status(403).json({error: { message: "No search query."}})
     }
 }
 
 exports.getAdvertsByCategory = (req, res) => {
-    const details = req.body.advert
+    const details = req.query
     if (checkProperties(["category"], details)) {
         advertsModel.getAdvertsByCategory(details, (err, adverts) => {
             if (!err) {
@@ -29,7 +34,7 @@ exports.getAdvertsByCategory = (req, res) => {
 }
 
 exports.getAdvert = (req, res) => {
-    const details = req.body.advert
+    const details = req.query
     if (checkProperties(["advertid"], details)) {
         advertsModel.getAdvert(details, (err, advert) => {
             if (!err) {
@@ -80,7 +85,7 @@ exports.deleteAdvert = (req, res) => {
             if (!err) {
                 res.json({ success: { message: message } })
             } else {
-                res.status(403).json({ error: { message: "Failed to delete advert.", exception: err} });
+                res.status(403).json({ error: { message: "Failed to delete advert.", exception: err } });
             }
         })
     }
@@ -88,10 +93,14 @@ exports.deleteAdvert = (req, res) => {
 
 function checkProperties(props, toCheck) {
     let good = true
-    props.forEach(prop => {
-        if (!toCheck.hasOwnProperty(prop)) {
-            good = false
-        }
-    });
+    if (toCheck != null) {
+        props.forEach(prop => {
+            if (!toCheck.hasOwnProperty(prop)) {
+                good = false
+            }
+        });
+    } else {
+        good = false
+    }
     return good
 }

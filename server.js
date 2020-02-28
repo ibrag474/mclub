@@ -1,9 +1,10 @@
 const express = require('express')
+const cors = require('cors')
 const bp = require('body-parser')
-const jwt = require('./utils/jwt/jwt')
 const app = express()
 const {db} = require('./utils/db/db')
 const {config} = require('./config')
+const accessMgr = require('./utils/accessManager/accessManager')
 
 const advertsRouter = require('./routes/adverts')
 const authRouter = require('./routes/auth')
@@ -14,33 +15,14 @@ app.use(bp.urlencoded({extended: false}))
 
 db.connect()
 
+const corsOptions = {
+  origin: 'http://localhost:3000',
+  optionsSuccessStatus: 200 // some legacy browsers (IE11, various SmartTVs) choke on 204
+}
+app.use(cors(corsOptions))
+
 //decode jwt
-app.use((req, res, next) => {
-    const token = req.get('token')
-    const path = req.path
-    if (token != null) {
-        jwt.decodeToken(token, (err, decoded) => {
-            if (!err) {
-                req.user = decoded
-                next()
-            } else {
-                res.status(401).json({
-                    error: {
-                        expired: true,
-                        message: 'Token expired'
-                    }
-                })
-            }
-        })
-    } else {
-        if (req.path.split('/')[1] == 'auth') next()
-        else res.status(401).json({
-            error: {
-                message: 'Not authorized'
-            }
-        })
-    }
-})
+app.use(accessMgr.checkToken)
 
 app.use('/adverts', advertsRouter)
 app.use('/auth', authRouter)
