@@ -16,6 +16,20 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
+--
+-- Name: adverts_advertid_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
+--
+
+CREATE SEQUENCE public.adverts_advertid_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    MAXVALUE 2147483647
+    CACHE 1;
+
+
+ALTER TABLE public.adverts_advertid_seq OWNER TO ibragim;
+
 SET default_tablespace = '';
 
 SET default_with_oids = false;
@@ -25,11 +39,12 @@ SET default_with_oids = false;
 --
 
 CREATE TABLE public.adverts (
-    advertid integer NOT NULL,
+    advertid integer DEFAULT nextval('public.adverts_advertid_seq'::regclass) NOT NULL,
     title character varying(200),
     description text,
     category integer NOT NULL,
-    priceincents integer NOT NULL
+    priceincents integer NOT NULL,
+    userid integer NOT NULL
 );
 
 
@@ -60,11 +75,25 @@ CREATE TABLE public.user_role (
 ALTER TABLE public.user_role OWNER TO ibragim;
 
 --
+-- Name: users_userid_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
+--
+
+CREATE SEQUENCE public.users_userid_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    MAXVALUE 2147483647
+    CACHE 1;
+
+
+ALTER TABLE public.users_userid_seq OWNER TO ibragim;
+
+--
 -- Name: users; Type: TABLE; Schema: public; Owner: ibragim
 --
 
 CREATE TABLE public.users (
-    userid integer NOT NULL,
+    userid integer DEFAULT nextval('public.users_userid_seq'::regclass) NOT NULL,
     name character varying(100) NOT NULL,
     surname character varying(100) NOT NULL,
     regdate timestamp with time zone,
@@ -88,6 +117,48 @@ ALTER TABLE ONLY public.adverts
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_pkey PRIMARY KEY (userid);
+
+
+--
+-- Name: SEQUENCE adverts_advertid_seq; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT USAGE ON SEQUENCE public.adverts_advertid_seq TO mclub;
+
+
+--
+-- Name: TABLE adverts; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.adverts TO mclub;
+
+
+--
+-- Name: TABLE auth; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.auth TO mclub;
+
+
+--
+-- Name: TABLE user_role; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_role TO mclub;
+
+
+--
+-- Name: SEQUENCE users_userid_seq; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT USAGE ON SEQUENCE public.users_userid_seq TO mclub;
+
+
+--
+-- Name: TABLE users; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.users TO mclub;
 
 
 --
