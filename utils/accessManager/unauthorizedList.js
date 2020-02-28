@@ -1,14 +1,14 @@
 const unauthorizedList = {
 	GET: [
-		"/adverts/search",
-		"/adverts",
-		"/adverts/advert"
+		"/api/adverts/search",
+		"/api/adverts",
+		"/api/adverts/advert"
 	],
 	
 	POST: [
-		"/auth/login",
-		"/auth/register",
-		"/auth/activation"
+		"/api/auth/login",
+		"/api/auth/register",
+		"/api/auth/activation"
 	],
 	
 	PUT : [],
