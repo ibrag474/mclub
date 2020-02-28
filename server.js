@@ -15,7 +15,7 @@ app.use(bp.urlencoded({extended: false}))
 
 db.connect()
 
-app.use(cors)
+app.use(cors())
 
 //decode jwt
 app.use(accessMgr.checkToken)
