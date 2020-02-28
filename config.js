@@ -1,6 +1,6 @@
 const config = {
-    domain: "192.168.1.235",
-    port: 8080,
+    domain: "localhost",
+    port: 3001,
     protocol: "http://"
 }
 
