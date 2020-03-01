@@ -11,7 +11,7 @@ exports.login = (req, res) => {
                 }
             })
         } else {
-            res.json({
+            res.status(401).json({
                 "error": {
                     "message": err
                 }
