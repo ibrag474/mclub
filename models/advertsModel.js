@@ -1,5 +1,22 @@
 const {db} = require('../utils/db/db')
 
+exports.getMyAdverts = (user, callback) => {
+    const query = {
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.category, adverts.priceincents FROM adverts \
+        WHERE userid = $1",
+        values: [user]
+    }
+    db.query(query, (err, adverts) => {
+        if (!err) {
+            callback(null, adverts.rows)
+        } else {
+            console.log(err)
+            callback("Failed to retrieve data.", null)
+        }
+    })
+}
+
+
 exports.searchAdverts = (details, callback) => {
     details.query = '%' + details.query + '%'
     const query = {

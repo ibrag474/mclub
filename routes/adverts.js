@@ -7,6 +7,7 @@ const advertsController = require('../controllers/advertsController')
 router.get('/', advertsController.getAdvertsByCategory)
 router.get('/advert', advertsController.getAdvert)
 router.get('/search', advertsController.searchAdverts)
+router.get('/my', advertsController.getMyAdverts)
 
 //POST
 router.post('/advert', advertsController.postAdvert)
