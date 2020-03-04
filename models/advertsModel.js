@@ -57,7 +57,7 @@ exports.getAdvertsByCategory = (details, callback) => {
 
 exports.getAdvert = (details, callback) => {
     const query = {
-        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents, users.name FROM adverts \
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents, adverts.category, users.name FROM adverts \
         INNER JOIN users ON adverts.userid = users.userid WHERE adverts.advertid = $1",
         values: [details.advertid]
     }

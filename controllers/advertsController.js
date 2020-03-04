@@ -75,7 +75,6 @@ exports.postAdvert = (req, res) => {
 
 exports.editAdvert = (req, res) => {
     const details = req.body.advert
-    details.advertid = req.query.id
     const props = ["title", "description", "priceincents"]
     if (checkProperties(props, details)) {
         advertsModel.editAdvert(req.user, details, (err, message) => {
@@ -90,7 +89,7 @@ exports.editAdvert = (req, res) => {
 }
 
 exports.deleteAdvert = (req, res) => {
-    const details = req.query.id
+    const details = req.query.advertid
     if (details != null) {
         advertsModel.deleteAdvert(req.user, details, (err, message) => {
             if (!err) {
