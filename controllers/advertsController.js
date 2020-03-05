@@ -1,5 +1,16 @@
 const advertsModel = require('../models/advertsModel')
 
+exports.getMyAdverts = (req, res) => {
+    advertsModel.getMyAdverts(req.user.userid, (err, myAdverts) => {
+        if (!err) {
+            res.json({ adverts: myAdverts })
+        } else {
+            res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
+        }
+    })
+}
+
+
 exports.searchAdverts = (req, res) => {
     const details = req.query
     console.log(details)
@@ -64,7 +75,6 @@ exports.postAdvert = (req, res) => {
 
 exports.editAdvert = (req, res) => {
     const details = req.body.advert
-    details.advertid = req.query.id
     const props = ["title", "description", "priceincents"]
     if (checkProperties(props, details)) {
         advertsModel.editAdvert(req.user, details, (err, message) => {
@@ -79,7 +89,7 @@ exports.editAdvert = (req, res) => {
 }
 
 exports.deleteAdvert = (req, res) => {
-    const details = req.query.id
+    const details = req.query.advertid
     if (details != null) {
         advertsModel.deleteAdvert(req.user, details, (err, message) => {
             if (!err) {

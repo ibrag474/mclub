@@ -1,5 +1,22 @@
 const {db} = require('../utils/db/db')
 
+exports.getMyAdverts = (user, callback) => {
+    const query = {
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.category, adverts.priceincents FROM adverts \
+        WHERE userid = $1",
+        values: [user]
+    }
+    db.query(query, (err, adverts) => {
+        if (!err) {
+            callback(null, adverts.rows)
+        } else {
+            console.log(err)
+            callback("Failed to retrieve data.", null)
+        }
+    })
+}
+
+
 exports.searchAdverts = (details, callback) => {
     details.query = '%' + details.query + '%'
     const query = {
@@ -40,13 +57,16 @@ exports.getAdvertsByCategory = (details, callback) => {
 
 exports.getAdvert = (details, callback) => {
     const query = {
-        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents, users.name FROM adverts \
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents, adverts.category, users.name FROM adverts \
         INNER JOIN users ON adverts.userid = users.userid WHERE adverts.advertid = $1",
         values: [details.advertid]
     }
     db.query(query, (err, advert) => {
         if (!err) {
-            callback(null, advert.rows[0])
+			if (advert.rowCount > 0)
+            	callback(null, advert.rows[0])
+			else
+				callback("Advert not found.")
         } else {
             console.log(err)
             callback("Failed to load advert.", null)
