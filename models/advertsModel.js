@@ -63,7 +63,10 @@ exports.getAdvert = (details, callback) => {
     }
     db.query(query, (err, advert) => {
         if (!err) {
-            callback(null, advert.rows[0])
+			if (advert.rowCount > 0)
+            	callback(null, advert.rows[0])
+			else
+				callback("Advert not found.")
         } else {
             console.log(err)
             callback("Failed to load advert.", null)
