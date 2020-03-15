@@ -1,4 +1,5 @@
 const advertsModel = require('../models/advertsModel')
+const { checkProperties } = require('../utils/checkProperties')
 
 exports.getMyAdverts = (req, res) => {
     advertsModel.getMyAdverts(req.user.userid, (err, myAdverts) => {
@@ -104,18 +105,4 @@ exports.deleteAdvert = (req, res) => {
             }
         })
     }
-}
-
-function checkProperties(props, toCheck) {
-    let good = true
-    if (toCheck != null) {
-        props.forEach(prop => {
-            if (!toCheck.hasOwnProperty(prop)) {
-                good = false
-            }
-        });
-    } else {
-        good = false
-    }
-    return good
 }
