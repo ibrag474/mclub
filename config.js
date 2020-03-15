@@ -1,5 +1,5 @@
 const config = {
-    domain: "192.168.1.235",
+    domain: "localhost",
     port: 8080,
     protocol: "http://"
 }

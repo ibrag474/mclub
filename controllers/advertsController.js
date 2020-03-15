@@ -13,7 +13,12 @@ exports.getMyAdverts = (req, res) => {
 
 exports.searchAdverts = (req, res) => {
     const details = req.query
-    console.log(details)
+    details.query.split(" ").forEach((word, index) => {
+        if (index == 0) details.query = word
+        else details.query += " & " + word
+    });
+    console.log(details.query)
+
     if (checkProperties(["query"], details)) {
         if (details.query != "") {
             advertsModel.searchAdverts(details, (err, adverts) => {

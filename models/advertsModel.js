@@ -18,10 +18,9 @@ exports.getMyAdverts = (user, callback) => {
 
 
 exports.searchAdverts = (details, callback) => {
-    details.query = '%' + details.query + '%'
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts \
-        WHERE description LIKE $1",
+        WHERE document_vectors @@ to_tsquery($1)",
         values: [details.query]
     }
     if (details.category != null) {
@@ -80,7 +79,8 @@ exports.postAdvert = (user, details, callback) => {
         if (!err) {
             if (res.rowCount == 0) {
                 const query = {
-                    text: "INSERT INTO adverts (title, description, category, priceincents, userid) VALUES ($1, $2, $3, $4, $5)",
+                    text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors) \
+                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)))",
                     values: [details.title, details.description, details.category, details.priceincents, user.userid]
                 }
                 db.query(query, (err, success) => {
