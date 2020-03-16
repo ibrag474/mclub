@@ -28,7 +28,7 @@ exports.login = (req, res) => {
 
 exports.register = (req, res) => {
     const json = req.body
-    const props = ["email", "password", "name", "surname"]
+    const props = ["email", "password", "name", "surname", "phone"]
     if (checkProperties(props, json)) {
         authModel.register(json, (err, status) => {
             if (status) {

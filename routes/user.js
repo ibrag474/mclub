@@ -7,9 +7,9 @@ const userController = require('../controllers/userController')
 router.get("/profile/me", userController.getMyProfile)
 
 //PUT
-router.put("/profile?:id", userController.editProfile)
+router.put("/profile", userController.editProfile)
 
 //DELETE
-router.delete("profile?:id", userController.deleteProfile)
+router.delete("/profile", userController.deleteProfile)
 
 module.exports = router

@@ -1,4 +1,5 @@
 const userModel = require('../models/userModel')
+const { checkProperties } = require('../utils/checkProperties')
 
 exports.getMyProfile = (req, res) => {
     userModel.getMyProfile(req.user.userid, (err, profile) => {
@@ -14,10 +15,40 @@ exports.getMyProfile = (req, res) => {
     })
 }
 
-exports.editProfile = () => {
-
+exports.editProfile = (req, res) => {
+    const details = req.body.profile
+    const props = ["name", "surname", "phone"]
+    if (checkProperties(props, details)) {
+        details.userid = req.user.userid
+        userModel.editProfile(details, (err, success) => {
+            if (!err) {
+                res.json({success: {message: success}})
+            } else {
+                res.status(404).json({
+                    error: {
+                        message: err
+                    }
+                })
+            }
+        })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
 }
 
-exports.deleteProfile = () => {
-
+exports.deleteProfile = (req, res) => {
+    userModel.deleteProfile(req.user.userid, req.get('token'), (err, success) => {
+        if (!err) {
+            res.json({success: {
+                    message: "Profile removed successfully."
+                }
+            })
+        } else {
+            res.status(404).json({
+                error: {
+                    message: err
+                }
+            })
+        }
+    })
 }
