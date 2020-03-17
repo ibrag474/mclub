@@ -1,6 +1,6 @@
 const fs = require("fs")
 
-class ImageUpload {
+class ImageManager {
     constructor() {
         this.fileDir = '../mclubFiles'
         //check if mclubFiles exist and create directory for advert images
@@ -11,6 +11,20 @@ class ImageUpload {
             this.fileDir += '/advert'
             if (!fs.existsSync(this.fileDir))
                 fs.mkdirSync(this.fileDir)
+        }
+    }
+
+    loadImages(advertid, callback) {
+        if (!fs.existsSync(this.fileDir + advertid)) {
+            fs.readdir(`${this.fileDir}/${advertid}`, (err, files) => {
+                if (!err) {
+
+                } else {
+
+                }
+            })
+        } else {
+            return []
         }
     }
 
@@ -62,5 +76,5 @@ class ImageUpload {
 }
 
 module.exports = {
-    ImageUpload
+    ImageManager
 }

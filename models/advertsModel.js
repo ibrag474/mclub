@@ -1,5 +1,5 @@
 const {db} = require('../utils/db/db')
-const {ImageUpload} = require('../utils/fileUpload/imageUpload')
+const {ImageManager} = require('../utils/fileUpload/imageManager')
 
 exports.getMyAdverts = (user, callback) => {
     const query = {
@@ -87,7 +87,7 @@ exports.postAdvert = (user, details, callback) => {
                 }
                 db.query(query, (err, success) => {
                     if (!err) {
-                        let images = new ImageUpload()
+                        let images = new ImageManager()
                         images.uploadImages(success.rows[0].advertid, details.images)
                         callback(err, "Advertisement successfully created.")
                     } else {
@@ -133,7 +133,7 @@ exports.deleteAdvert = (user, advertid, callback) => {
     }
     db.query(query, (err, success) => {
         if (!err) {
-            let images = new ImageUpload()
+            let images = new ImageManager()
             images.deleteImages(advertid)
             callback(null, "Advert deleted successfully.")
         } else {
