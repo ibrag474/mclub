@@ -1,4 +1,5 @@
 const {db} = require('../utils/db/db')
+const {ImageUpload} = require('../utils/fileUpload/imageUpload')
 
 exports.getMyAdverts = (user, callback) => {
     const query = {
@@ -80,11 +81,14 @@ exports.postAdvert = (user, details, callback) => {
             if (res.rowCount == 0) {
                 const query = {
                     text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors) \
-                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)))",
+                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2))) \
+                    RETURNING advertid",
                     values: [details.title, details.description, details.category, details.priceincents, user.userid]
                 }
                 db.query(query, (err, success) => {
                     if (!err) {
+                        let images = new ImageUpload()
+                        images.uploadImages(success.rows[0].advertid, details.images)
                         callback(err, "Advertisement successfully created.")
                     } else {
                         console.log(err)
