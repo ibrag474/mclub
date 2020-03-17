@@ -126,13 +126,15 @@ exports.editAdvert = (user, details, callback) => {
     })
 }
 
-exports.deleteAdvert = (user, details, callback) => {
+exports.deleteAdvert = (user, advertid, callback) => {
     const query = {
         text: "DELETE FROM adverts WHERE userid = $1 AND advertid = $2",
-        values: [user.userid, details]
+        values: [user.userid, advertid]
     }
     db.query(query, (err, success) => {
         if (!err) {
+            let images = new ImageUpload()
+            images.deleteImages(advertid)
             callback(null, "Advert deleted successfully.")
         } else {
             console.log(err)

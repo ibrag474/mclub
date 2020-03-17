@@ -32,6 +32,33 @@ class ImageUpload {
             });
         }
     }
+
+    deleteImages(advertid) {
+        const delDir = `${this.fileDir}/${advertid}`
+        fs.readdir(delDir, (err, files) => {
+            if (!err) {
+                if (files.length > 0) {
+                    files.map(file => {
+                        fs.unlink(delDir + '/' + file, (err) => {
+                            if (!err) {
+                                fs.rmdir(delDir, (err) => {
+                                    if (err) console.log(err)
+                                })
+                            } else {
+                                console.log(err)
+                            }
+                        })
+                    })
+                } else {
+                    fs.rmdir(delDir, (err) => {
+                        if (err) console.log(err)
+                    })
+                }
+            } else {
+                console.log(err)
+            }
+        })
+    }
 }
 
 module.exports = {
