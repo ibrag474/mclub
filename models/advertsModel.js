@@ -32,7 +32,13 @@ exports.searchAdverts = (details, callback) => {
     }
     db.query(query, (err, adverts) => {
         if (!err) {
-            callback(null, adverts.rows)
+            let imgManager = new ImageManager()
+            imgManager.loadImage(adverts.rows, (imgs) => {
+                imgs.forEach((img, index) => {
+                    adverts.rows[index].image = img
+                });
+                callback(null, adverts.rows)
+            })
         } else {
             console.log(err)
             callback("Failed to run search", null)
@@ -47,7 +53,13 @@ exports.getAdvertsByCategory = (details, callback) => {
     }
     db.query(query, (err, adverts) => {
         if (!err) {
-            callback(null, adverts.rows)
+            let imgManager = new ImageManager()
+            imgManager.loadImage(adverts.rows, (imgs) => {
+                imgs.forEach((img, index) => {
+                    adverts.rows[index].image = img
+                });
+                callback(null, adverts.rows)
+            })
         } else {
             console.log(err)
             callback("Failed to load adverts.", null)
@@ -63,10 +75,19 @@ exports.getAdvert = (details, callback) => {
     }
     db.query(query, (err, advert) => {
         if (!err) {
-			if (advert.rowCount > 0)
-            	callback(null, advert.rows[0])
-			else
-				callback("Advert not found.")
+            if (advert.rowCount > 0) {
+                let imgManager = new ImageManager()
+                imgManager.loadImages([advert.rows[0].advertid], (err, images) => {
+                    if (!err) {
+                        advert.rows[0].images = images
+                        callback(null, advert.rows[0])
+                    } else {
+                        callback(err, null)
+                    }
+                })
+            } else {
+                callback("Advert not found.")
+            }
         } else {
             console.log(err)
             callback("Failed to load advert.", null)
@@ -139,6 +160,37 @@ exports.deleteAdvert = (user, advertid, callback) => {
         } else {
             console.log(err)
             callback("Failed to delete advert.", null)
+        }
+    })
+}
+
+exports.reorderAdvertImages = (details, callback) => {
+    const query = {
+        text: "SELECT userid FROM adverts WHERE advertid = $1",
+        values: [details.advertid]
+    }
+    db.query(query, (err, advert) => {
+        if (!err) {
+            if (advert.rowCount > 0) {
+                if (advert.rows[0].userid == details.userid) {
+                    let images = new ImageManager()
+                    images.reorderAdvertImages(advert.rows[0].advertid, details.imgOrder, (err) => {
+                        if (!err) {
+                            callback(null, "ok")
+                        } else {
+                            console.log(err)
+                            callback("Failed to reorder images", null)
+                        }
+                    })
+                } else {
+                    callback("You do not have rights to edit this advert.", null)
+                }
+            } else {
+                callback("Invalid advert id.", null)
+            }
+        } else {
+            console.log(err)
+            callback("Failed to reorder advert images.", null)
         }
     })
 }
