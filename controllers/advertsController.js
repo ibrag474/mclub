@@ -112,11 +112,37 @@ exports.reorderImages = (req, res) => {
 }
 
 exports.addPictures = (req, res) => {
-
+    let details = req.body.advert
+    const props = ["advertid", "images"]
+    if (checkProperties(props, details)) {
+        details.userid = req.user.userid
+        advertsModel.addAdvertImages(details, (err) => {
+            if (!err) {
+                res.json({success: {message: "Successfully added images."}})
+            } else {
+                res.status(403).json({error: {message: err}})
+            }
+        })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
 }
 
 exports.deletePicture = (req, res) => {
-
+    let details = req.body.advert
+    const props = ["advertid", "imgid"]
+    if (checkProperties(props, details)) {
+        details.userid = req.user.userid
+        advertsModel.deleteAdvertImage(details, (err) => {
+            if (!err) {
+                res.json({success: {message: "Successfully deleted image."}})
+            } else {
+                res.status(403).json({error: {message: err}})
+            }
+        })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
 }
 
 exports.deleteAdvert = (req, res) => {

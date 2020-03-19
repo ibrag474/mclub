@@ -19,6 +19,6 @@ router.put('/advert/pictures', advertsController.reorderImages)
 
 //DELETE
 router.delete('/advert?:id', advertsController.deleteAdvert)
-router.delete('advert/pictures', advertsController.deletePicture)
+router.delete('/advert/pictures', advertsController.deletePicture)
 
 module.exports = router

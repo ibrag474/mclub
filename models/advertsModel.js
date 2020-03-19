@@ -164,9 +164,40 @@ exports.deleteAdvert = (user, advertid, callback) => {
     })
 }
 
+exports.addAdvertImages = (details, callback) => {
+    const query = {
+        text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
+        values: [details.advertid]
+    }
+    db.query(query, (err, advert) => {
+        if (!err) {
+            if (advert.rowCount > 0) {
+                if (advert.rows[0].userid == details.userid) {
+                    let images = new ImageManager()
+                    images.uploadMoreImages(advert.rows[0].advertid, details.images, (err) => {
+                        if (!err) {
+                            callback(null, "ok")
+                        } else {
+                            console.log(err)
+                            callback("Failed to add images", null)
+                        }
+                    })
+                } else {
+                    callback("You do not have rights to edit this advert.", null)
+                }
+            } else {
+                callback("Invalid advert id.", null)
+            }
+        } else {
+            console.log(err)
+            callback("Failed to add advert images.", null)
+        }
+    })
+}
+
 exports.reorderAdvertImages = (details, callback) => {
     const query = {
-        text: "SELECT userid FROM adverts WHERE advertid = $1",
+        text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
         values: [details.advertid]
     }
     db.query(query, (err, advert) => {
@@ -191,6 +222,37 @@ exports.reorderAdvertImages = (details, callback) => {
         } else {
             console.log(err)
             callback("Failed to reorder advert images.", null)
+        }
+    })
+}
+
+exports.deleteAdvertImage = (details, callback) => {
+    const query = {
+        text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
+        values: [details.advertid]
+    }
+    db.query(query, (err, advert) => {
+        if (!err) {
+            if (advert.rowCount > 0) {
+                if (advert.rows[0].userid == details.userid) {
+                    let images = new ImageManager()
+                    images.deleteImage(advert.rows[0].advertid, details.imgid, (err) => {
+                        if (!err) {
+                            callback(null, "ok")
+                        } else {
+                            console.log(err)
+                            callback("Failed to reorder images", null)
+                        }
+                    })
+                } else {
+                    callback("You do not have rights to edit this advert.", null)
+                }
+            } else {
+                callback("Invalid advert id.", null)
+            }
+        } else {
+            console.log(err)
+            callback("Failed to delete advert image.", null)
         }
     })
 }
