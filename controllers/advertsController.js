@@ -18,7 +18,6 @@ exports.searchAdverts = (req, res) => {
         if (index == 0) details.query = word
         else details.query += " & " + word
     });
-    console.log(details.query)
 
     if (checkProperties(["query"], details)) {
         if (details.query != "") {
