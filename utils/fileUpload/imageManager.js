@@ -181,7 +181,7 @@ function compress(filedir) {
     gulp.src(`${filedir}/*.jpg`)
     .pipe(imagemin([
         imageminJpegtran({progressive: true})
-    ], {verbose: true}))
+    ], {verbose: false, silent: true}))
     .pipe(gulp.dest(`${filedir}/`))
 }
 
