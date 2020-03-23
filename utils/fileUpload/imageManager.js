@@ -1,4 +1,7 @@
 const fs = require("fs")
+const gulp = require('gulp');
+const imagemin = require('gulp-imagemin');
+const imageminJpegtran = require('imagemin-jpegtran')
 
 class ImageManager {
     constructor() {
@@ -61,6 +64,7 @@ class ImageManager {
                             }
                         })
                     })
+                    compress(imagesDir)
                 } else {
                     console.log(error)
                 }
@@ -82,18 +86,12 @@ class ImageManager {
                         })
                         file_name++
                     })
+                    compress(imagesDir)
                     callback(null)
                 } else {
                     console.log(err)
                     callback("Unknown error occured.")
                 }
-            })
-            files.forEach((file, index) => {
-                fs.writeFile(`${imagesDir}/${index}.jpg`, file, 'base64', err => {
-                    if (err) {
-                        console.log(err)
-                    }
-                })
             })
         }
     }
@@ -177,6 +175,14 @@ class ImageManager {
             callback("This advert does not have images.")
         }
     }
+}
+
+function compress(filedir) {
+    gulp.src(`${filedir}/*.jpg`)
+    .pipe(imagemin([
+        imageminJpegtran({progressive: true})
+    ], {verbose: true}))
+    .pipe(gulp.dest(`${filedir}/`))
 }
 
 module.exports = {
