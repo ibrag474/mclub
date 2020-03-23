@@ -1,7 +1,7 @@
 const config = {
     domain: "localhost",
-    port: 3001,
-    protocol: "http://"
+    port: 8080,
+    protocol: "http://",
 }
 
 exports.config = config

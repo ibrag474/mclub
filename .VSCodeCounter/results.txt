@@ -1,0 +1,58 @@
+Date : 2020-03-18 23:51:34
+Directory : /home/ibragim/mclub
+Total : 23 files,  2730 codes, 72 comments, 140 blanks, all 2942 lines
+
+Languages
++------------+------------+------------+------------+------------+------------+
+| language   | files      | code       | comment    | blank      | total      |
++------------+------------+------------+------------+------------+------------+
+| JSON       |          2 |      1,818 |          0 |          2 |      1,820 |
+| JavaScript |         20 |        849 |         22 |         83 |        954 |
+| SQL        |          1 |         63 |         50 |         55 |        168 |
++------------+------------+------------+------------+------------+------------+
+
+Directories
++-------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                        | files      | code       | comment    | blank      | total      |
++-------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                           |         23 |      2,730 |         72 |        140 |      2,942 |
+| controllers                                                 |          3 |        222 |          0 |         21 |        243 |
+| models                                                      |          3 |        308 |          0 |         15 |        323 |
+| routes                                                      |          3 |         28 |          9 |         15 |         52 |
+| utils                                                       |          9 |        264 |         11 |         23 |        298 |
+| utils/accessManager                                         |          2 |         71 |          0 |          6 |         77 |
+| utils/db                                                    |          1 |          9 |          0 |          2 |         11 |
+| utils/fileUpload                                            |          1 |        112 |          1 |          7 |        120 |
+| utils/jwt                                                   |          1 |         12 |          0 |          3 |         15 |
+| utils/notification                                          |          2 |         32 |         10 |          3 |         45 |
++-------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++-------------------------------------------------------------+------------+------------+------------+------------+------------+
+| filename                                                    | language   | code       | comment    | blank      | total      |
++-------------------------------------------------------------+------------+------------+------------+------------+------------+
+| /home/ibragim/mclub/config.js                               | JavaScript |          6 |          0 |          1 |          7 |
+| /home/ibragim/mclub/controllers/advertsController.js        | JavaScript |        119 |          0 |         14 |        133 |
+| /home/ibragim/mclub/controllers/authController.js           | JavaScript |         52 |          0 |          4 |         56 |
+| /home/ibragim/mclub/controllers/userController.js           | JavaScript |         51 |          0 |          3 |         54 |
+| /home/ibragim/mclub/mclubDB.sql                             | SQL        |         63 |         50 |         55 |        168 |
+| /home/ibragim/mclub/models/advertsModel.js                  | JavaScript |        187 |          0 |          9 |        196 |
+| /home/ibragim/mclub/models/authModel.js                     | JavaScript |         68 |          0 |          3 |         71 |
+| /home/ibragim/mclub/models/userModel.js                     | JavaScript |         53 |          0 |          3 |         56 |
+| /home/ibragim/mclub/package-lock.json                       | JSON       |      1,790 |          0 |          1 |      1,791 |
+| /home/ibragim/mclub/package.json                            | JSON       |         28 |          0 |          1 |         29 |
+| /home/ibragim/mclub/routes/adverts.js                       | JavaScript |         14 |          4 |          6 |         24 |
+| /home/ibragim/mclub/routes/auth.js                          | JavaScript |          7 |          2 |          4 |         13 |
+| /home/ibragim/mclub/routes/user.js                          | JavaScript |          7 |          3 |          5 |         15 |
+| /home/ibragim/mclub/server.js                               | JavaScript |         21 |          2 |          8 |         31 |
+| /home/ibragim/mclub/utils/accessManager/accessManager.js    | JavaScript |         56 |          0 |          2 |         58 |
+| /home/ibragim/mclub/utils/accessManager/unauthorizedList.js | JavaScript |         15 |          0 |          4 |         19 |
+| /home/ibragim/mclub/utils/checkProperties.js                | JavaScript |         13 |          0 |          0 |         13 |
+| /home/ibragim/mclub/utils/db/db.js                          | JavaScript |          9 |          0 |          2 |         11 |
+| /home/ibragim/mclub/utils/fileUpload/imageManager.js        | JavaScript |        112 |          1 |          7 |        120 |
+| /home/ibragim/mclub/utils/hashPswd.js                       | JavaScript |         15 |          0 |          2 |         17 |
+| /home/ibragim/mclub/utils/jwt/jwt.js                        | JavaScript |         12 |          0 |          3 |         15 |
+| /home/ibragim/mclub/utils/notification/notification.js      | JavaScript |         32 |          5 |          3 |         40 |
+| /home/ibragim/mclub/utils/notification/notificationTypes.js | JavaScript |          0 |          5 |          0 |          5 |
+| Total                                                       |            |      2,730 |         72 |        140 |      2,942 |
++-------------------------------------------------------------+------------+------------+------------+------------+------------+

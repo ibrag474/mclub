@@ -1,43 +1,54 @@
 const authModel = require('../models/authModel')
+const { checkProperties } = require('../utils/checkProperties')
 
 exports.login = (req, res) => {
     const json = req.body
-    authModel.login(json.email, json.password, (err, token) => {
-        if (!err) {
-            res.json({
-                "success": {
-                    'message': 'Logged in successfully.',
-                    'token': token
-                }
-            })
-        } else {
-            res.status(401).json({
-                "error": {
-                    "message": err
-                }
-            })
-        }
-    })
+    const props = ["email", "password"]
+    if (checkProperties(props, json)) {
+        authModel.login(json.email, json.password, (err, token) => {
+            if (!err) {
+                res.json({
+                    "success": {
+                        'message': 'Logged in successfully.',
+                        'token': token
+                    }
+                })
+            } else {
+                res.status(401).json({
+                    "error": {
+                        "message": err
+                    }
+                })
+            }
+        })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
 }
 
 exports.register = (req, res) => {
     const json = req.body
-    authModel.register(json, (err, status) => {
-        if (status) {
-            res.json({
-                "success" : {
-                    "message": "Registered successfully."
-                }
-            })
-        } else {
-            res.status(403).json({
-                "error": {
-                    "message": "Failed to register new user.",
-                    "exception": err
-                }
-            })
-        }
-    })
+    const props = ["email", "password", "name", "surname", "phone"]
+    if (checkProperties(props, json)) {
+        authModel.register(json, (err, status) => {
+            if (status) {
+                res.json({
+                    "success" : {
+                        "message": "Registered successfully."
+                    }
+                })
+            } else {
+                res.status(403).json({
+                    "error": {
+                        "message": "Failed to register new user.",
+                        "exception": err
+                    }
+                })
+            }
+        })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
 }
 
 exports.activation = (req, res) => {
