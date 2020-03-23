@@ -1,0 +1,190 @@
+const fs = require("fs")
+const gulp = require('gulp');
+const imagemin = require('gulp-imagemin');
+const imageminJpegtran = require('imagemin-jpegtran')
+
+class ImageManager {
+    constructor() {
+        this.fileDir = '../mclubFiles'
+        //check if mclubFiles exist and create directory for advert images
+        if (fs.existsSync(this.fileDir)) {
+            this.fileDir += '/images'
+            if (!fs.existsSync(this.fileDir))
+                fs.mkdirSync(this.fileDir)
+            this.fileDir += '/advert'
+            if (!fs.existsSync(this.fileDir))
+                fs.mkdirSync(this.fileDir)
+        }
+    }
+
+    loadImages(advertid, callback) {
+        if (fs.existsSync(`${this.fileDir}/${advertid}`)) {
+            const file_Dir = `${this.fileDir}/${advertid}`
+            fs.readdir(file_Dir, (err, files) => {
+                if (!err) {
+                    let photos = files.map(file => {
+                        const bitmap = fs.readFileSync(`${file_Dir}/${file}`)
+                        return Buffer.from(bitmap).toString('base64')
+                    })
+                    callback(null, photos)
+                } else {
+                    console.log(err)
+                    callback("Failed to load images.", null)
+                }
+            })
+        } else {
+            callback(null, [])
+        }
+    }
+
+    loadImage(adverts, callback) {
+        const advertsImg = adverts.map(advert => {
+            const id = advert.advertid
+            if (fs.existsSync(`${this.fileDir}/${id}`)) {
+                const file_Dir = `${this.fileDir}/${id}`
+                const files = fs.readdirSync(file_Dir)
+                const bitmap = fs.readFileSync(`${file_Dir}/${files[0]}`)
+                return Buffer.from(bitmap).toString('base64')
+            } else {
+                return null
+            }
+        })
+        callback(advertsImg)
+    }
+
+    uploadImages(advertid, files) {
+        if (!fs.existsSync(`${this.fileDir}/${advertid}`)) {
+            fs.mkdir(this.fileDir + '/' + advertid, err => {
+                if (!err) {
+                    const imagesDir = this.fileDir + '/' + advertid
+                    files.forEach((file, index) => {
+                        fs.writeFile(`${imagesDir}/${index}.jpg`, file, 'base64', err => {
+                            if (err) {
+                                console.log(err)
+                            }
+                        })
+                    })
+                    compress(imagesDir)
+                } else {
+                    console.log(error)
+                }
+            });
+        }
+    }
+
+    uploadMoreImages(advertid, files, callback) {
+        const imagesDir = `${this.fileDir}/${advertid}`
+        if (fs.existsSync(imagesDir)) {
+            fs.readdir(imagesDir, (err, existingfiles) => {
+                if (!err) {
+                    let file_name = existingfiles.length
+                    files.forEach(file => {
+                        fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
+                            if (err) {
+                                console.log(err)
+                            }
+                        })
+                        file_name++
+                    })
+                    compress(imagesDir)
+                    callback(null)
+                } else {
+                    console.log(err)
+                    callback("Unknown error occured.")
+                }
+            })
+        }
+    }
+
+    deleteImages(advertid) {
+        const delDir = `${this.fileDir}/${advertid}`
+        fs.readdir(delDir, (err, files) => {
+            if (!err) {
+                if (files.length > 0) {
+                    files.forEach(file => {
+                        fs.unlink(delDir + '/' + file, (err) => {
+                            if (!err) {
+                                fs.rmdir(delDir, (err) => {
+                                    if (err) console.log(err)
+                                })
+                            } else {
+                                console.log(err)
+                            }
+                        })
+                    })
+                } else {
+                    fs.rmdir(delDir, (err) => {
+                        if (err) console.log(err)
+                    })
+                }
+            } else {
+                console.log(err)
+            }
+        })
+    }
+
+    deleteImage(advertid, imgid, callback) {
+        const file_Dir = `${this.fileDir}/${advertid}`
+        fs.readdir(file_Dir, (err, files) => {
+            if (!err) {
+                if (files.length > 0 && imgid < files.length) {
+                    fs.unlink(file_Dir + '/' + files[imgid], (err) => {
+                        if (!err) {
+                            for (let i = imgid; i < files.length - 1; i++) {
+                                fs.renameSync(`${file_Dir}/${i + 1}.jpg`, `${file_Dir}/${i}.jpg`)
+                            }
+                            callback(null)
+                        } else {
+                            console.log(err)
+                            callback("Unable to delete image.")
+                        }
+                    })
+                } else {
+                    console.log(err)
+                    callback("Invalid image id.")
+                }
+            } else {
+                console.log(err)
+                callback("Advert does not have any images")
+            }
+        })
+    }
+
+    reorderAdvertImages(advertid, order, callback) {
+        if (fs.existsSync(`${this.fileDir}/${advertid}`)) {
+            const file_Dir = `${this.fileDir}/${advertid}`
+            const files = fs.readdirSync(file_Dir)
+            let success = true
+            for (let key in order) {
+                if (Number.isInteger(parseInt(key)) && Number.isInteger(order[key])) {
+                    if (key < files.length && order[key] < files.length && order[key] != parseInt(key)) {
+                        fs.renameSync(`${file_Dir}/${key}.jpg`, `${file_Dir}/${order[key]}.tmp`)
+                        fs.renameSync(`${file_Dir}/${order[key]}.jpg`, `${file_Dir}/${key}.jpg`)
+                        fs.renameSync(`${file_Dir}/${order[key]}.tmp`, `${file_Dir}/${order[key]}.jpg`)
+                    } else {
+                        success = false
+                        callback("Invalid order specified!")
+                    }
+                } else {
+                    success = false
+                    callback("One of a keys is not an integer!")
+                }
+            }
+            if (success) callback(null)
+        } else {
+            callback("This advert does not have images.")
+        }
+    }
+}
+
+function compress(filedir) {
+    gulp.src(`${filedir}/*.jpg`)
+    .pipe(imagemin([
+        imageminJpegtran({progressive: true})
+    ], {verbose: false, silent: true}))
+    .pipe(gulp.dest(`${filedir}/`))
+}
+
+module.exports = {
+    ImageManager
+}

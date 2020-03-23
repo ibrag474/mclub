@@ -1,4 +1,5 @@
 const {db} = require('../utils/db/db')
+const {ImageManager} = require('../utils/fileUpload/imageManager')
 
 exports.getMyAdverts = (user, callback) => {
     const query = {
@@ -18,10 +19,9 @@ exports.getMyAdverts = (user, callback) => {
 
 
 exports.searchAdverts = (details, callback) => {
-    details.query = '%' + details.query + '%'
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts \
-        WHERE description LIKE $1",
+        WHERE document_vectors @@ to_tsquery($1)",
         values: [details.query]
     }
     if (details.category != null) {
@@ -32,7 +32,13 @@ exports.searchAdverts = (details, callback) => {
     }
     db.query(query, (err, adverts) => {
         if (!err) {
-            callback(null, adverts.rows)
+            let imgManager = new ImageManager()
+            imgManager.loadImage(adverts.rows, (imgs) => {
+                imgs.forEach((img, index) => {
+                    adverts.rows[index].image = img
+                });
+                callback(null, adverts.rows)
+            })
         } else {
             console.log(err)
             callback("Failed to run search", null)
@@ -47,7 +53,13 @@ exports.getAdvertsByCategory = (details, callback) => {
     }
     db.query(query, (err, adverts) => {
         if (!err) {
-            callback(null, adverts.rows)
+            let imgManager = new ImageManager()
+            imgManager.loadImage(adverts.rows, (imgs) => {
+                imgs.forEach((img, index) => {
+                    adverts.rows[index].image = img
+                });
+                callback(null, adverts.rows)
+            })
         } else {
             console.log(err)
             callback("Failed to load adverts.", null)
@@ -63,10 +75,19 @@ exports.getAdvert = (details, callback) => {
     }
     db.query(query, (err, advert) => {
         if (!err) {
-			if (advert.rowCount > 0)
-            	callback(null, advert.rows[0])
-			else
-				callback("Advert not found.")
+            if (advert.rowCount > 0) {
+                let imgManager = new ImageManager()
+                imgManager.loadImages([advert.rows[0].advertid], (err, images) => {
+                    if (!err) {
+                        advert.rows[0].images = images
+                        callback(null, advert.rows[0])
+                    } else {
+                        callback(err, null)
+                    }
+                })
+            } else {
+                callback("Advert not found.")
+            }
         } else {
             console.log(err)
             callback("Failed to load advert.", null)
@@ -80,11 +101,15 @@ exports.postAdvert = (user, details, callback) => {
         if (!err) {
             if (res.rowCount == 0) {
                 const query = {
-                    text: "INSERT INTO adverts (title, description, category, priceincents, userid) VALUES ($1, $2, $3, $4, $5)",
+                    text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors) \
+                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2))) \
+                    RETURNING advertid",
                     values: [details.title, details.description, details.category, details.priceincents, user.userid]
                 }
                 db.query(query, (err, success) => {
                     if (!err) {
+                        let images = new ImageManager()
+                        images.uploadImages(success.rows[0].advertid, details.images)
                         callback(err, "Advertisement successfully created.")
                     } else {
                         console.log(err)
@@ -122,17 +147,112 @@ exports.editAdvert = (user, details, callback) => {
     })
 }
 
-exports.deleteAdvert = (user, details, callback) => {
+exports.deleteAdvert = (user, advertid, callback) => {
     const query = {
         text: "DELETE FROM adverts WHERE userid = $1 AND advertid = $2",
-        values: [user.userid, details]
+        values: [user.userid, advertid]
     }
     db.query(query, (err, success) => {
         if (!err) {
+            let images = new ImageManager()
+            images.deleteImages(advertid)
             callback(null, "Advert deleted successfully.")
         } else {
             console.log(err)
             callback("Failed to delete advert.", null)
+        }
+    })
+}
+
+exports.addAdvertImages = (details, callback) => {
+    const query = {
+        text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
+        values: [details.advertid]
+    }
+    db.query(query, (err, advert) => {
+        if (!err) {
+            if (advert.rowCount > 0) {
+                if (advert.rows[0].userid == details.userid) {
+                    let images = new ImageManager()
+                    images.uploadMoreImages(advert.rows[0].advertid, details.images, (err) => {
+                        if (!err) {
+                            callback(null, "ok")
+                        } else {
+                            console.log(err)
+                            callback("Failed to add images", null)
+                        }
+                    })
+                } else {
+                    callback("You do not have rights to edit this advert.", null)
+                }
+            } else {
+                callback("Invalid advert id.", null)
+            }
+        } else {
+            console.log(err)
+            callback("Failed to add advert images.", null)
+        }
+    })
+}
+
+exports.reorderAdvertImages = (details, callback) => {
+    const query = {
+        text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
+        values: [details.advertid]
+    }
+    db.query(query, (err, advert) => {
+        if (!err) {
+            if (advert.rowCount > 0) {
+                if (advert.rows[0].userid == details.userid) {
+                    let images = new ImageManager()
+                    images.reorderAdvertImages(advert.rows[0].advertid, details.imgOrder, (err) => {
+                        if (!err) {
+                            callback(null, "ok")
+                        } else {
+                            console.log(err)
+                            callback("Failed to reorder images", null)
+                        }
+                    })
+                } else {
+                    callback("You do not have rights to edit this advert.", null)
+                }
+            } else {
+                callback("Invalid advert id.", null)
+            }
+        } else {
+            console.log(err)
+            callback("Failed to reorder advert images.", null)
+        }
+    })
+}
+
+exports.deleteAdvertImage = (details, callback) => {
+    const query = {
+        text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
+        values: [details.advertid]
+    }
+    db.query(query, (err, advert) => {
+        if (!err) {
+            if (advert.rowCount > 0) {
+                if (advert.rows[0].userid == details.userid) {
+                    let images = new ImageManager()
+                    images.deleteImage(advert.rows[0].advertid, details.imgid, (err) => {
+                        if (!err) {
+                            callback(null, "ok")
+                        } else {
+                            console.log(err)
+                            callback("Failed to reorder images", null)
+                        }
+                    })
+                } else {
+                    callback("You do not have rights to edit this advert.", null)
+                }
+            } else {
+                callback("Invalid advert id.", null)
+            }
+        } else {
+            console.log(err)
+            callback("Failed to delete advert image.", null)
         }
     })
 }
