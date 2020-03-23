@@ -5,7 +5,7 @@ const jwt = require('../utils/jwt/jwt')
 exports.login = (email, pswd, callback) => {
   db.query('SELECT auth.userid, auth.password FROM auth FULL OUTER JOIN users ON auth.userid = users.userid WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)',
     [email], (err, res) => {
-      if (!err) {
+      if (!err && res.rowCount == 1) {
         pswdHash.compare(pswd, res.rows[0].password, (err, match) => {
           if (match) {
             jwt.signToken({ userid: res.rows[0].userid }, null, (err, token) => {
@@ -17,6 +17,8 @@ exports.login = (email, pswd, callback) => {
             callback('Incorrect password. Try again.', null)
           }
         })
+      } else {
+        callback('Invalid email provided.', null)
       }
     })
 }
