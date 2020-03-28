@@ -9,7 +9,13 @@ exports.getMyAdverts = (user, callback) => {
     }
     db.query(query, (err, adverts) => {
         if (!err) {
-            callback(null, adverts.rows)
+            let imgManager = new ImageManager()
+            imgManager.loadImage(adverts.rows, (imgs) => {
+                imgs.forEach((img, index) => {
+                    adverts.rows[index].image = img
+                });
+                callback(null, adverts.rows)
+            })
         } else {
             console.log(err)
             callback("Failed to retrieve data.", null)
