@@ -43,8 +43,12 @@ class ImageManager {
             if (fs.existsSync(`${this.fileDir}/${id}`)) {
                 const file_Dir = `${this.fileDir}/${id}`
                 const files = fs.readdirSync(file_Dir)
+                if (files.length > 0) {
                 const bitmap = fs.readFileSync(`${file_Dir}/${files[0]}`)
                 return Buffer.from(bitmap).toString('base64')
+                } else {
+                    return null
+                }
             } else {
                 return null
             }
