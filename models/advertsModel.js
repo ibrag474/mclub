@@ -110,7 +110,7 @@ exports.postAdvert = (user, details, callback) => {
                     text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors) \
                     VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2))) \
                     RETURNING advertid",
-                    values: [details.title, details.description, details.category, details.priceincents, user.userid]
+                    values: [details.title, details.description, details.category, Math.round(details.priceincents  + Number.EPSILON), user.userid]
                 }
                 db.query(query, (err, success) => {
                     if (!err) {
@@ -140,7 +140,7 @@ exports.editAdvert = (user, details, callback) => {
                 const query = {
                     text: "UPDATE adverts SET title = (SELECT $1::VARCHAR), description = $2, priceincents = $3,\
                     document_vectors = (to_tsvector($1) || to_tsvector($2)) WHERE advertid = $4",
-                    values: [details.title, details.description, details.priceincents, res.rows[0].advertid]
+                    values: [details.title, details.description, Math.round(details.priceincents  + Number.EPSILON), res.rows[0].advertid]
                 }
                 db.query(query, (err, success) => {
                     if (!err) {
