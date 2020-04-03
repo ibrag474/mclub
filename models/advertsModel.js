@@ -138,7 +138,8 @@ exports.editAdvert = (user, details, callback) => {
         if (!err) {
             if (res.rowCount == 1) {
                 const query = {
-                    text: "UPDATE adverts SET title = $1, description = $2, priceincents = $3 WHERE advertid = $4",
+                    text: "UPDATE adverts SET title = (SELECT $1::VARCHAR), description = $2, priceincents = $3,\
+                    document_vectors = (to_tsvector($1) || to_tsvector($2)) WHERE advertid = $4",
                     values: [details.title, details.description, details.priceincents, res.rows[0].advertid]
                 }
                 db.query(query, (err, success) => {
