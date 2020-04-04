@@ -3,8 +3,8 @@ const pswdHash = require('../utils/hashPswd')
 const jwt = require('../utils/jwt/jwt')
 
 exports.login = (email, pswd, callback) => {
-  db.query('SELECT auth.userid, auth.password FROM auth FULL OUTER JOIN users ON auth.userid = users.userid WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)',
-    [email], (err, res) => {
+  db.runQueryWithValues("SELECT auth.userid, auth.password FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
+      WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [email], (err, res) => {
       if (!err && res.rowCount == 1) {
         pswdHash.compare(pswd, res.rows[0].password, (err, match) => {
           if (match) {
@@ -25,7 +25,7 @@ exports.login = (email, pswd, callback) => {
 }
 
 exports.register = (json, callback) => {
-  db.query('SELECT userid FROM users WHERE email = $1',
+  db.runQueryWithValues('SELECT userid FROM users WHERE email = $1',
     [json.email], (err, res) => {
       if (!err) {
         if (res.rowCount == 0) {
@@ -41,7 +41,7 @@ exports.register = (json, callback) => {
 }
 
 function createAccount(json, callback) {
-  db.query('INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4) RETURNING userid',
+  db.runQueryWithValues('INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4) RETURNING userid',
     [json.name, json.surname, json.email, json.phone],
     (err, res) => {
       if (!err) {
@@ -49,15 +49,15 @@ function createAccount(json, callback) {
         pswdHash.hash(json.password, (err, hash) => {
           if (hash != null) {
             json.pswdHash = hash
-            db.query('INSERT INTO auth (userid, password) VALUES($1, $2)', [userid, json.pswdHash], (err, res) => {
+            db.runQueryWithValues('INSERT INTO auth (userid, password) VALUES($1, $2)', [userid, json.pswdHash], (err, res) => {
               if (err) {
-                db.query('DELETE FROM users WHERE userid = $1', [userid], (err, res) => { })
+                db.runQueryWithValues('DELETE FROM users WHERE userid = $1', [userid], (err, res) => { })
                 callback(err, false)
               } else {
-                db.query('INSERT INTO user_role (userid, role) VALUES($1, $2)', [userid, 0], (err, res) => {
+                db.runQueryWithValues('INSERT INTO user_role (userid, role) VALUES($1, $2)', [userid, 0], (err, res) => {
                   if (err) {
-                    db.query('DELETE FROM users WHERE userid = $1', [userid], (err, res) => { })
-                    db.query('DELETE FROM auth WHERE userid = $1', [userid], (err, res) => { })
+                    db.runQueryWithValues('DELETE FROM users WHERE userid = $1', [userid], (err, res) => { })
+                    db.runQueryWithValues('DELETE FROM auth WHERE userid = $1', [userid], (err, res) => { })
                     callback(err, false)
                   } else {
                     callback(null, true)

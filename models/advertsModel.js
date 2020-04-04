@@ -1,4 +1,4 @@
-const {db} = require('../utils/db/db')
+const db = require('../utils/db/db')
 const {ImageManager} = require('../utils/fileUpload/imageManager')
 
 exports.getMyAdverts = (user, callback) => {
@@ -7,7 +7,7 @@ exports.getMyAdverts = (user, callback) => {
         WHERE userid = $1",
         values: [user]
     }
-    db.query(query, (err, adverts) => {
+    db.runQuery(query, (err, adverts) => {
         if (!err) {
             let imgManager = new ImageManager()
             imgManager.loadImage(adverts.rows, (imgs) => {
@@ -36,7 +36,7 @@ exports.searchAdverts = (details, callback) => {
         query.values.push(details.category)
         console.log(query.text)
     }
-    db.query(query, (err, adverts) => {
+    db.runQuery(query, (err, adverts) => {
         if (!err) {
             let imgManager = new ImageManager()
             imgManager.loadImage(adverts.rows, (imgs) => {
@@ -57,7 +57,7 @@ exports.getAdvertsByCategory = (details, callback) => {
         text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts WHERE category = $1",
         values: [details.category]
     }
-    db.query(query, (err, adverts) => {
+    db.runQuery(query, (err, adverts) => {
         if (!err) {
             let imgManager = new ImageManager()
             imgManager.loadImage(adverts.rows, (imgs) => {
@@ -79,7 +79,7 @@ exports.getAdvert = (details, callback) => {
         INNER JOIN users ON adverts.userid = users.userid WHERE adverts.advertid = $1",
         values: [details.advertid]
     }
-    db.query(query, (err, advert) => {
+    db.runQuery(query, (err, advert) => {
         if (!err) {
             if (advert.rowCount > 0) {
                 let imgManager = new ImageManager()
@@ -102,7 +102,7 @@ exports.getAdvert = (details, callback) => {
 }
 
 exports.postAdvert = (user, details, callback) => {
-    db.query('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category= $3', 
+    db.runQueryWithValues('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category= $3', 
     [details.title, details.description, details.category], (err, res) => {
         if (!err) {
             if (res.rowCount == 0) {
@@ -112,7 +112,7 @@ exports.postAdvert = (user, details, callback) => {
                     RETURNING advertid",
                     values: [details.title, details.description, details.category, Math.round(details.priceincents  + Number.EPSILON), user.userid]
                 }
-                db.query(query, (err, success) => {
+                db.runQuery(query, (err, success) => {
                     if (!err) {
                         let images = new ImageManager()
                         images.uploadImages(success.rows[0].advertid, details.images)
@@ -133,7 +133,7 @@ exports.postAdvert = (user, details, callback) => {
 }
 
 exports.editAdvert = (user, details, callback) => {
-    db.query('SELECT advertid FROM adverts WHERE advertid = $1 AND userid = $2',
+    db.runQueryWithValues('SELECT advertid FROM adverts WHERE advertid = $1 AND userid = $2',
     [details.advertid, user.userid], (err, res) => {
         if (!err) {
             if (res.rowCount == 1) {
@@ -142,7 +142,7 @@ exports.editAdvert = (user, details, callback) => {
                     document_vectors = (to_tsvector($1) || to_tsvector($2)) WHERE advertid = $4",
                     values: [details.title, details.description, Math.round(details.priceincents  + Number.EPSILON), res.rows[0].advertid]
                 }
-                db.query(query, (err, success) => {
+                db.runQuery(query, (err, success) => {
                     if (!err) {
                         callback(null, "Advert updated successfully.")
                     } else {
@@ -159,7 +159,7 @@ exports.deleteAdvert = (user, advertid, callback) => {
         text: "DELETE FROM adverts WHERE userid = $1 AND advertid = $2",
         values: [user.userid, advertid]
     }
-    db.query(query, (err, success) => {
+    db.runQuery(query, (err, success) => {
         if (!err) {
             let images = new ImageManager()
             images.deleteImages(advertid)
@@ -176,7 +176,7 @@ exports.addAdvertImages = (details, callback) => {
         text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
         values: [details.advertid]
     }
-    db.query(query, (err, advert) => {
+    db.runQuery(query, (err, advert) => {
         if (!err) {
             if (advert.rowCount > 0) {
                 if (advert.rows[0].userid == details.userid) {
@@ -207,7 +207,7 @@ exports.reorderAdvertImages = (details, callback) => {
         text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
         values: [details.advertid]
     }
-    db.query(query, (err, advert) => {
+    db.runQuery(query, (err, advert) => {
         if (!err) {
             if (advert.rowCount > 0) {
                 if (advert.rows[0].userid == details.userid) {
@@ -238,7 +238,7 @@ exports.deleteAdvertImage = (details, callback) => {
         text: "SELECT advertid, userid FROM adverts WHERE advertid = $1",
         values: [details.advertid]
     }
-    db.query(query, (err, advert) => {
+    db.runQuery(query, (err, advert) => {
         if (!err) {
             if (advert.rowCount > 0) {
                 if (advert.rows[0].userid == details.userid) {

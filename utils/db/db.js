@@ -21,3 +21,17 @@ exports.runQuery = (query, callback) => {
     }
   })
 }
+
+exports.runQueryWithValues = (query, values, callback) => {
+  pool.connect((err, client, done) => {
+    if (!err) {
+      client.query(query, values, (err, results) => {
+        done()
+        callback(err, results)
+      })
+    } else {
+      done()
+      callback(err, null)
+    }
+  })
+}

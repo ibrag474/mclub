@@ -42,9 +42,12 @@ exports.checkToken = (req, res, next) => {
 }
 
 function checkJWTBlackList(jwt, callback) {
-	const {db} = require('../db/db')
-	db.query('SELECT id FROM jwt_blacklist WHERE jwt = $1', [jwt],
-	(err, result) => {
+	const db = require('../db/db')
+	const query = {
+		text: "SELECT id FROM jwt_blacklist WHERE jwt = $1",
+		values: [jwt]
+	}
+	db.runQuery(query, (err, result) => {
 		if (!err) {
 			if (result.rowCount == 0) {
 				callback(false)
