@@ -35,3 +35,39 @@ exports.runQueryWithValues = (query, values, callback) => {
     }
   })
 }
+
+exports.runTransactions = (queryArray, callback) => {
+  pool.connect((err, client, done) => {
+    const shouldAbort = err => {
+      if (err) {
+        console.error('Error in transaction', err.stack)
+        client.query('ROLLBACK', err => {
+          if (err) {
+            callback(err.stack, null)
+          }
+          done()
+        })
+      }
+      return !!err
+    }
+    client.query('BEGIN', err => {
+      let prevError = err
+      for (let i = 0; i < queryArray.length; i++) {
+        if (shouldAbort(prevError) &&  i < queryArray.length) {
+          return client.query(query[i], (err, res) => {
+            if (err) {
+              prevError = err
+            }
+          })
+        } else if (shouldAbort(prevError)) {
+          client.query('COMMIT', err => {
+            if (err) {
+              callback(err.stack, null)
+            }
+            done()
+          })
+        }
+      }
+    })
+  })
+}
