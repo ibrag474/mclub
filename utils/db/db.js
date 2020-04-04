@@ -1,11 +1,23 @@
 const { Pool } = require('pg')
 
-const client = new Pool({
-    user: 'mclub',
-    host: 'localhost',
-    database: 'mclub',
-    password: 'qwerty123456',
-    port: 5432,
-  })
+const pool = new Pool({
+  user: 'mclub',
+  host: 'localhost',
+  database: 'mclub',
+  password: 'qwerty123456',
+  port: 5432,
+})
 
-exports.db = client
+exports.runQuery = (query, callback) => {
+  pool.connect((err, client, done) => {
+    if (!err) {
+      client.query(query, (err, results) => {
+        done()
+        callback(err, results)
+      })
+    } else {
+      done()
+      callback(err, null)
+    }
+  })
+}

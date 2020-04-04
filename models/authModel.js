@@ -1,4 +1,4 @@
-const { db } = require('../utils/db/db')
+const db = require('../utils/db/db')
 const pswdHash = require('../utils/hashPswd')
 const jwt = require('../utils/jwt/jwt')
 
@@ -10,6 +10,7 @@ exports.login = (email, pswd, callback) => {
           if (match) {
             jwt.signToken({ userid: res.rows[0].userid }, null, (err, token) => {
               if (!err) {
+                generateActivationLink(email)
                 callback(null, token)
               }
             })
@@ -70,4 +71,12 @@ function createAccount(json, callback) {
         callback(err, false);
       }
   })
+}
+
+function generateActivationLink(email) {
+  const crypto = require('crypto')
+  const hash = crypto.createHash('sha256')
+    .update(email + Date.now())
+    .digest('hex');
+  console.log(hash)
 }
