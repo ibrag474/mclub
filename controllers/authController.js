@@ -100,3 +100,28 @@ exports.resendEmailConfirmation = (req, res) => {
         res.status(400).json({ error: { message: "Missing properties." } })
     }
 }
+
+exports.forgotPassword = (req, res) => {
+    const json = req.body
+    const props = ["email"]
+    if (checkProperties(props, json)) {
+        authModel.forgotPassword(json.email, (err, message) => {
+            if (message) {
+                res.json({
+                    "success" : {
+                        "message": message
+                    }
+                })
+            } else {
+                res.status(403).json({
+                    "error": {
+                        "message": "Failed to send new password.",
+                        "exception": err
+                    }
+                })
+            }
+        })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
+}

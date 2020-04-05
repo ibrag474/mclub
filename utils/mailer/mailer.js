@@ -21,8 +21,6 @@ function sendEmail(email) {
         }
     })
 }
-//to call
-//sendEmail({receiver: "ibragimsabanovic91@gmail.com", subject: "Testavimas", text: "El. laiško tekstas."})
 
 exports.sendEmailConfirmationLink = (email, code) => {
     const confirmationEmail = `<h3>Sveikiname, Jus sėkmingai užsiregistravote Mclub</h3>
@@ -33,4 +31,13 @@ exports.sendEmailConfirmationLink = (email, code) => {
     <p>Pagarbiai,</p>
     <p>Mclub komanda</p>`
     sendEmail({receiver: email, subject: "El. pašto patvirtinimas", text: "", html: confirmationEmail})
+}
+
+exports.sendPswdResetLink = (email, code) => {
+    const confirmationEmail = `<h3>Jus pradėjote slaptažodžio keitimo procesą</h3>
+    <p>Kad užbaigtumėte slaptažodžio keitimo procesą, paspauskite nuorodą esančią žemiau.</p>
+    <a href="${config.domain}/auth/reset_pswd?code=${code}">Nustatyti naują slaptažodį</a>
+    <p>Pagarbiai,</p>
+    <p>Mclub komanda</p>`
+    sendEmail({receiver: email, subject: "Slaptažodžio keitimas", text: "", html: confirmationEmail})
 }

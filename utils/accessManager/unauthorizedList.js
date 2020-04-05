@@ -9,7 +9,8 @@ const unauthorizedList = {
 		"/auth/login",
 		"/auth/register",
 		"/auth/confirm_email",
-		"/auth/resend_email_confirmation"
+		"/auth/resend_email_confirmation",
+		"/auth/forgot_password"
 	],
 	
 	PUT : [],

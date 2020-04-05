@@ -6,21 +6,21 @@ exports.login = (email, pswd, callback) => {
   db.runQueryWithValues("SELECT auth.userid, auth.password, users.email_confirmed FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
       WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [email], (err, res) => {
       if (!err && res.rowCount == 1) {
-        pswdHash.compare(pswd, res.rows[0].password, (err, match) => {
-          if (match) {
-            if (res.rows[0].email_confirmed) {
-              jwt.signToken({ userid: res.rows[0].userid }, null, (err, token) => {
-                if (!err) {
-                  callback(null, token)
-                }
-              })
+        if (res.rows[0].email_confirmed) {
+          pswdHash.compare(pswd, res.rows[0].password, (err, match) => {
+            if (match) {
+                jwt.signToken({ userid: res.rows[0].userid }, null, (err, token) => {
+                  if (!err) {
+                    callback(null, token)
+                  }
+                })
             } else {
-              callback('Your email is not confirmed', null)
+              callback('Incorrect password. Try again.', null)
             }
-          } else {
-            callback('Incorrect password. Try again.', null)
-          }
-        })
+          })
+        } else {
+          callback('Your email is not confirmed', null)
+        }
       } else {
         callback('Invalid email provided.', null)
       }
@@ -100,6 +100,55 @@ exports.resendConfirmationEmail = (email, callback) => {
       }
     } else {
       callback("Invalid email provided", false)
+    }
+  })
+}
+
+exports.forgotPassword = (email, callback) => {
+  db.runQueryWithValues('SELECT userid, email_confirmed FROM users WHERE email = $1', [email], (err, account) => {
+    if (!err) {
+      if (account.rowCount == 1 && account.rows[0].email_confirmed) {
+        const pswdResetLink = generateActivationLink(email)
+        const mailer = require('../utils/mailer/mailer')
+        db.runQueryWithValues("SELECT userid, type, code FROM confirmation_codes WHERE userid = $1 AND type = $2", 
+        [account.rows[0].userid, 1], (err, code) => {
+          if (!err) {
+            if (code.rowCount == 1) {
+              const query = { 
+                text: "UPDATE confirmation_codes SET code = $1 WHERE userid = $2 AND type = 1",
+                values: [pswdResetLink, account.rows[0].userid] 
+              }
+              db.runQuery(query, (err, result) => {
+                if (!err) {
+                  mailer.sendPswdResetLink(email, pswdResetLink)
+                  callback(null, "Password reset code sent successfully.")
+                } else {
+                  callback("Failed to save password reset code.", false)
+                }
+              })
+            } else {
+              const query = { 
+                text: "INSERT INTO confirmation_codes (type, code, userid) VALUES($1, $2, $3)",
+                values: [1, pswdResetLink, account.rows[0].userid] 
+              }
+              db.runQuery(query, (err, result) => {
+                if (!err) {
+                  mailer.sendPswdResetLink(email, pswdResetLink)
+                  callback(null, "Password reset code sent successfully.")
+                } else {
+                  callback("Failed to save password reset code.", false)
+                }
+              })
+            }
+          } else {
+            callback("Failed to look up for old codes.", false)
+          }
+        })
+      } else {
+        callback("Invalid email or email is not confirmed.")
+      }
+    } else {
+      callback("Failed to load account.")
     }
   })
 }
