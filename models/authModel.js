@@ -66,6 +66,44 @@ exports.confirmEmail = (code, callback) => {
   })
 }
 
+exports.resendConfirmationEmail = (email, callback) => {
+  db.runQueryWithValues('SELECT userid, email_confirmed FROM users WHERE email = $1', [email], (err, account) => {
+    if (!err) {
+      if (account.rowCount == 1 && !account.rows[0].email_confirmed) {
+        const mailer = require('../utils/mailer/mailer')
+        db.runQueryWithValues('SELECT code FROM confirmation_codes WHERE userid = $1 AND type = 0', [account.rows[0].userid], (err, code) => {
+          if (!err) {
+            if (code.rowCount == 1) {
+              mailer.sendEmailConfirmationLink(email, code.rows[0].code)
+              callback(null, "The new confirmation code sent successfully.")
+            } else {
+              const confirmationLink = generateActivationLink(email)
+              const query = { 
+                text: "INSERT INTO confirmation_codes (type, code, userid) VALUES($1, $2, $3)",
+                values: [0, confirmationLink, account.rows[0].userid] 
+              }
+              db.runQuery(query, (err, result) => {
+                if (!err) {
+                  mailer.sendEmailConfirmationLink(email, confirmationLink)
+                  callback(null, "The new confirmation code sent successfully.")
+                } else {
+                  callback("Failed to save new confirmation code.", false)
+                }
+              })
+            }
+          } else {
+            callback("Failed to check if confirmation code is already created.", false)
+          }
+        })
+      } else {
+        callback("Provided email is confirmed.", false)
+      }
+    } else {
+      callback("Invalid email provided", false)
+    }
+  })
+}
+
 function createAccount(json, callback) {
   db.runQueryWithValues('INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4) RETURNING userid',
     [json.name, json.surname, json.email, json.phone],
