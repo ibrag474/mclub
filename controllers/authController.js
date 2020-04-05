@@ -51,6 +51,27 @@ exports.register = (req, res) => {
     }
 }
 
-exports.activation = (req, res) => {
-
+exports.confirmEmail = (req, res) => {
+    const json = req.body
+    const props = ["code"]
+    if (checkProperties(props, json)) {
+        authModel.confirmEmail(json.code, (err, status) => {
+            if (status) {
+                res.json({
+                    "success" : {
+                        "message": "Email confirmed successfully."
+                    }
+                })
+            } else {
+                res.status(403).json({
+                    "error": {
+                        "message": "Failed to confirm your email.",
+                        "exception": err
+                    }
+                })
+            }
+        })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
 }

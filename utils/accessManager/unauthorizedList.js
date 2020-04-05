@@ -8,7 +8,7 @@ const unauthorizedList = {
 	POST: [
 		"/auth/login",
 		"/auth/register",
-		"/auth/activation"
+		"/auth/confirm_email"
 	],
 	
 	PUT : [],

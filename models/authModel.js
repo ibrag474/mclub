@@ -3,17 +3,20 @@ const pswdHash = require('../utils/hashPswd')
 const jwt = require('../utils/jwt/jwt')
 
 exports.login = (email, pswd, callback) => {
-  db.runQueryWithValues("SELECT auth.userid, auth.password FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
+  db.runQueryWithValues("SELECT auth.userid, auth.password, users.email_confirmed FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
       WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [email], (err, res) => {
       if (!err && res.rowCount == 1) {
         pswdHash.compare(pswd, res.rows[0].password, (err, match) => {
           if (match) {
-            jwt.signToken({ userid: res.rows[0].userid }, null, (err, token) => {
-              if (!err) {
-                generateActivationLink(email)
-                callback(null, token)
-              }
-            })
+            if (res.rows[0].email_confirmed) {
+              jwt.signToken({ userid: res.rows[0].userid }, null, (err, token) => {
+                if (!err) {
+                  callback(null, token)
+                }
+              })
+            } else {
+              callback('Your email is not confirmed', null)
+            }
           } else {
             callback('Incorrect password. Try again.', null)
           }
@@ -40,6 +43,29 @@ exports.register = (json, callback) => {
     })
 }
 
+exports.confirmEmail = (code, callback) => {
+  db.runQueryWithValues('SELECT type, code, userid FROM confirmation_codes WHERE code = $1 AND type = 0', [code], (err, res) => {
+    if (!err) {
+      if (res.rowCount == 1) {
+        const queries = [
+          { text: "UPDATE users SET email_confirmed = $1 WHERE userid = $2", values: [true, res.rows[0].userid]},
+          { text: "DELETE FROM confirmation_codes WHERE type = 0 AND userid = $1", values: [res.rows[0].userid]}
+        ]
+        db.runTransactions(queries, (err, res) => {
+          if (!err) {
+            callback(null, true)
+          } else {
+            console.log(err)
+            callback("Failed save confirmation.", null)
+          }
+        })
+      } else {
+        callback("Invalid code provided.", false)
+      }
+    }
+  })
+}
+
 function createAccount(json, callback) {
   db.runQueryWithValues('INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4) RETURNING userid',
     [json.name, json.surname, json.email, json.phone],
@@ -49,12 +75,16 @@ function createAccount(json, callback) {
         pswdHash.hash(json.password, (err, hash) => {
           if (hash != null) {
             json.pswdHash = hash
+            const confirmationLink = generateActivationLink(json.email)
             const queries = [
               { text: "INSERT INTO auth (userid, password) VALUES($1, $2)", values: [userid, json.pswdHash]},
-              { text: "INSERT INTO user_role (userid, role) VALUES($1, $2)", values: [userid, 0]}
+              { text: "INSERT INTO user_role (userid, role) VALUES($1, $2)", values: [userid, 0]},
+              { text: "INSERT INTO confirmation_codes (type, code, userid) VALUES($1, $2, $3)", values: [0, confirmationLink, userid] }
             ]
             db.runTransactions(queries, (err, res) => {
               if (!err) {
+                const mailer = require('../utils/mailer/mailer')
+                mailer.sendEmailConfirmationLink(json.email, confirmationLink)
                 callback(null, true)
               } else {
                 console.log(err)
@@ -74,6 +104,6 @@ function generateActivationLink(email) {
   const crypto = require('crypto')
   const hash = crypto.createHash('sha256')
     .update(email + Date.now())
-    .digest('hex');
-  console.log(hash)
+    .digest('hex')
+  return hash
 }
