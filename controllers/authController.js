@@ -125,3 +125,28 @@ exports.forgotPassword = (req, res) => {
         res.status(400).json({ error: { message: "Missing properties." } })
     }
 }
+
+exports.resetPassword = (req, res) => {
+    const json = req.body
+    const props = ["code", "password"]
+    if (checkProperties(props, json)) {
+        authModel.resetPassword(json.code, json.password, (err, message) => {
+            if (message) {
+                res.json({
+                    "success" : {
+                        "message": message
+                    }
+                })
+            } else {
+                res.status(403).json({
+                    "error": {
+                        "message": "Failed to set new password.",
+                        "exception": err
+                    }
+                })
+            }
+        })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
+    }
+}

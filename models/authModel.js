@@ -153,6 +153,36 @@ exports.forgotPassword = (email, callback) => {
   })
 }
 
+exports.resetPassword = (code, password, callback) => {
+  db.runQueryWithValues("SELECT userid FROM confirmation_codes WHERE code = $1 AND type = 1", [code], (err, userid) => {
+    if (!err) {
+      if (userid.rowCount == 1) {
+        pswdHash.hash(password, (err, hash) => {
+          if (!err) {
+            const queries = [
+              {text: "UPDATE auth SET password = $1 WHERE userid = $2", values: [hash, userid.rows[0].userid]},
+              {text: "DELETE FROM confirmation_codes WHERE userid = $1 AND type = 1", values: [userid.rows[0].userid]}
+            ]
+            db.runTransactions(queries, (err, result) => {
+              if (!err) {
+                callback(null, "Password changed successfully")
+              } else {
+                callback("Failed to change password", false)
+              }
+            })
+          } else {
+            callback("Failed to hash password.")
+          }
+        })
+      } else {
+        callback("Invalid code provided", false)
+      }
+    } else {
+      callback("Failed to look up for code.", false)
+    }
+  })
+}
+
 function createAccount(json, callback) {
   db.runQueryWithValues('INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4) RETURNING userid',
     [json.name, json.surname, json.email, json.phone],
