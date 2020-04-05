@@ -30,8 +30,8 @@ exports.register = (json, callback) => {
       if (!err) {
         if (res.rowCount == 0) {
           createAccount(json, (err, status) => {
-            if (err) console.log(err)
-            callback(null, status)
+            if (err) callback(err, false)
+            else callback(null, status)
           })
         } else {
           callback('Provided email is already in use.', false)
@@ -49,20 +49,17 @@ function createAccount(json, callback) {
         pswdHash.hash(json.password, (err, hash) => {
           if (hash != null) {
             json.pswdHash = hash
-            db.runQueryWithValues('INSERT INTO auth (userid, password) VALUES($1, $2)', [userid, json.pswdHash], (err, res) => {
-              if (err) {
-                db.runQueryWithValues('DELETE FROM users WHERE userid = $1', [userid], (err, res) => { })
-                callback(err, false)
+            const queries = [
+              { text: "INSERT INTO auth (userid, password) VALUES($1, $2)", values: [userid, json.pswdHash]},
+              { text: "INSERT INTO user_role (userid, role) VALUES($1, $2)", values: [userid, 0]}
+            ]
+            db.runTransactions(queries, (err, res) => {
+              if (!err) {
+                callback(null, true)
               } else {
-                db.runQueryWithValues('INSERT INTO user_role (userid, role) VALUES($1, $2)', [userid, 0], (err, res) => {
-                  if (err) {
-                    db.runQueryWithValues('DELETE FROM users WHERE userid = $1', [userid], (err, res) => { })
-                    db.runQueryWithValues('DELETE FROM auth WHERE userid = $1', [userid], (err, res) => { })
-                    callback(err, false)
-                  } else {
-                    callback(null, true)
-                  }
-                })
+                console.log(err)
+                db.runQueryWithValues('DELETE FROM users WHERE userid = $1', [userid], (err, res) => { })
+                callback("Failed to save information", null)
               }
             })
           }

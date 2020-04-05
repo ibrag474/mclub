@@ -37,37 +37,23 @@ exports.runQueryWithValues = (query, values, callback) => {
 }
 
 exports.runTransactions = (queryArray, callback) => {
-  pool.connect((err, client, done) => {
-    const shouldAbort = err => {
-      if (err) {
-        console.error('Error in transaction', err.stack)
-        client.query('ROLLBACK', err => {
-          if (err) {
-            callback(err.stack, null)
-          }
-          done()
-        })
-      }
-      return !!err
-    }
-    client.query('BEGIN', err => {
-      let prevError = err
+  (async () => {
+    const client = await pool.connect()
+
+    try {
+      await client.query('BEGIN')
       for (let i = 0; i < queryArray.length; i++) {
-        if (shouldAbort(prevError) &&  i < queryArray.length) {
-          return client.query(query[i], (err, res) => {
-            if (err) {
-              prevError = err
-            }
-          })
-        } else if (shouldAbort(prevError)) {
-          client.query('COMMIT', err => {
-            if (err) {
-              callback(err.stack, null)
-            }
-            done()
-          })
-        }
+        await client.query(queryArray[i])
       }
-    })
+      await client.query('COMMIT')
+      callback(null, true)
+    } catch (e) {
+      await client.query('ROLLBACK')
+      throw e
+    } finally {
+      client.release()
+    }
+  })().catch(e => {
+    callback(e.stack, null)
   })
 }
