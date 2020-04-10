@@ -6,7 +6,6 @@ const unauthorizedList = {
 	],
 	
 	POST: [
-<<<<<<< HEAD
 		"/api/auth/login",
 		"/api/auth/register",
 		"/api/auth/activation"
