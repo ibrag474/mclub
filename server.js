@@ -2,7 +2,6 @@ const express = require('express')
 const cors = require('cors')
 const bp = require('body-parser')
 const app = express()
-const {db} = require('./utils/db/db')
 const {config} = require('./config')
 const accessMgr = require('./utils/accessManager/accessManager')
 
@@ -12,8 +11,6 @@ const userRouter = require('./routes/user')
 
 app.use(bp.json({limit: '50mb'}))
 //app.use(bp.urlencoded({extended: false}))
-
-db.connect()
 
 app.use(cors())
 

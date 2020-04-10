@@ -40,8 +40,9 @@ class ImageManager {
     loadImage(adverts, callback) {
         const advertsImg = adverts.map(advert => {
             const id = advert.advertid
-            if (fs.existsSync(`${this.fileDir}/${id}`)) {
-                const file_Dir = `${this.fileDir}/${id}`
+            const file_Dir = `${this.fileDir}/${id}`
+            if (fs.existsSync(file_Dir) 
+                && fs.readdirSync(file_Dir).length > 0) {
                 const files = fs.readdirSync(file_Dir)
                 if (files.length > 0) {
                 const bitmap = fs.readFileSync(`${file_Dir}/${files[0]}`)

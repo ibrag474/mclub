@@ -1,11 +1,11 @@
-const { db } = require('../utils/db/db')
+const db = require('../utils/db/db')
 
 exports.getMyProfile = (userid, callback) => {
     const query = {
         text: "SELECT userid, name, surname, email, phone FROM users WHERE userid = $1",
         values: [userid]
     }
-    db.query(query, (err, profile) => {
+    db.runQuery(query, (err, profile) => {
         if (!err) {
             callback(null, profile.rows[0])
         } else {
@@ -20,7 +20,7 @@ exports.editProfile = (details, callback) => {
         text: "UPDATE users SET name = $2, surname = $3, phone = $4 WHERE userid = $1",
         values: [details.userid, details.name, details.surname, details.phone]
     }
-    db.query(query, (err, success) => {
+    db.runQuery(query, (err, success) => {
         if (!err) {
             callback(null, "Profile updated successfully.")
         } else {
@@ -35,13 +35,13 @@ exports.deleteProfile = (userid, token, callback) => {
         text: "INSERT INTO jwt_blacklist(jwt, creation_date) VALUES($1, NOW())",
         values: [token]
     }
-    db.query(query, (err, success) => {
+    db.runQuery(query, (err, success) => {
         if (!err) {
-            db.query("DELETE FROM users WHERE userid =" + userid, (err, success) => {
+            db.runQuery("DELETE FROM users WHERE userid =" + userid, (err, success) => {
                 if (!err) {
-                    db.query("DELETE FROM user_role WHERE userid =" + userid, null)
-                    db.query("DELETE FROM auth WHERE userid =" + userid, null)
-                    db.query("DELETE FROM adverts WHERE userid =" + userid, null)
+                    db.runQuery("DELETE FROM user_role WHERE userid =" + userid, (err, res) => { } )
+                    db.runQuery("DELETE FROM auth WHERE userid =" + userid, (err, res) => { } )
+                    db.runQuery("DELETE FROM adverts WHERE userid =" + userid, (err, res) => { } )
                     callback(null, "Profile deleted successfully.")
                 } else {
                     console.log(err)

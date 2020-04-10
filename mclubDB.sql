@@ -78,6 +78,19 @@ CREATE TABLE public.auth (
 ALTER TABLE public.auth OWNER TO ibragim;
 
 --
+-- Name: confirmation_codes; Type: TABLE; Schema: public; Owner: ibragim
+--
+
+CREATE TABLE public.confirmation_codes (
+    type integer NOT NULL,
+    code character varying(64) NOT NULL,
+    userid integer NOT NULL
+);
+
+
+ALTER TABLE public.confirmation_codes OWNER TO ibragim;
+
+--
 -- Name: jwt_id_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
 --
 
@@ -140,7 +153,8 @@ CREATE TABLE public.users (
     surname character varying(100) NOT NULL,
     regdate timestamp with time zone,
     email character varying(320),
-    phone character varying(20) NOT NULL
+    phone character varying(20) NOT NULL,
+    email_confirmed boolean DEFAULT false NOT NULL
 );
 
 
@@ -196,6 +210,13 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.adverts TO mclub;
 --
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.auth TO mclub;
+
+
+--
+-- Name: TABLE confirmation_codes; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.confirmation_codes TO mclub;
 
 
 --
