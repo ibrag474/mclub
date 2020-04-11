@@ -21,7 +21,7 @@ app.use('/adverts', advertsRouter)
 app.use('/auth', authRouter)
 app.use('/user', userRouter)
 
-app.listen(config.port, config.domain, () => {
+app.listen(config.port, "localhost", () => {
     console.log(`Mclub running on port ${config.port}`)
 })
 
