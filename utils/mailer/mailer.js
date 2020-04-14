@@ -31,7 +31,7 @@ exports.sendEmailConfirmationLink = (email, code) => {
     <p>Mclub komanda</p>`
     const confirmationEmailPlain = `Sveikiname, Jus sėkmingai užsiregistravote Mclub\n
     Beliko tik patvirtinti, kad savo el. paštą nurodydėte teisingai\n
-    Kad užbaigtumėte registracijos procesą, paspauskite nuorodą esančią žemiau.\n
+    Kad užbaigtumėte registracijos procesą, įstatykite nuorodą esančią žemiau į jūsų naršyklės langą.\n
     ${config.domain}/lt/patvirtinti_elpasta?code=${code}\n
     Jeigu niekur nesiregistravote, nekrepkite dėmėsio į šį laišką.\n
     Pagarbiai,\nMclub komanda`
