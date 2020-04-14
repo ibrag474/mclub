@@ -10,7 +10,7 @@ const authRouter = require('./routes/auth')
 const userRouter = require('./routes/user')
 
 app.use(bp.json({limit: '50mb'}))
-//app.use(bp.urlencoded({extended: false}))
+app.use(bp.urlencoded({extended: false}))
 
 app.use(cors())
 

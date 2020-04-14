@@ -204,8 +204,6 @@ function createAccount(json, callback) {
                 mailer.sendEmailConfirmationLink(json.email, confirmationLink)
                 callback(null, true)
               } else {
-                console.log(err)
-                db.runQueryWithValues('DELETE FROM users WHERE userid = $1', [userid], (err, res) => { })
                 callback("Failed to save information", null)
               }
             })
