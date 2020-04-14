@@ -45,7 +45,7 @@ exports.sendPswdResetLink = (email, code) => {
     <p>Pagarbiai,</p>
     <p>Mclub komanda</p>`
     const confirmationEmailPlain = `Jus pradėjote slaptažodžio keitimo procesą\n
-    Kad užbaigtumėte slaptažodžio keitimo procesą, paspauskite nuorodą esančią žemiau.\n
+    Kad užbaigtumėte slaptažodžio keitimo procesą, įstatykite nuorodą esančią žemiau į jūsų naršyklės langą.\n
     ${config.domain}/auth/reset_pswd?code=${code}\n
     Pagarbiai,\n
     Mclub komanda`
