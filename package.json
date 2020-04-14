@@ -1,32 +1,33 @@
 {
-  "name": "mclub",
+  "name": "mclubui",
   "version": "1.0.0",
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ibrag474/mclub.git"
+    "dev": "node ./server.js",
+    "build": "next build",
+    "start": "NODE_ENV=production node server.js"
   },
   "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/ibrag474/mclub/issues"
-  },
-  "homepage": "https://github.com/ibrag474/mclub#readme",
   "dependencies": {
-    "bcrypt": "^4.0.0",
+    "@babel/runtime": "^7.9.2",
+    "@babel/runtime-corejs3": "^7.9.2",
+    "axios": "^0.19.2",
+    "bcrypt": "^4.0.1",
+    "core-js": "^3.6.5",
     "cors": "^2.8.5",
     "express": "^4.17.1",
     "gulp": "^4.0.2",
     "gulp-imagemin": "^7.1.0",
     "imagemin-jpegtran": "^6.0.0",
     "jsonwebtoken": "^8.5.1",
+    "next": "^9.3.4",
+    "next-routes-with-locale": "^1.7.0",
     "nodemailer": "^6.4.6",
-    "nodemon": "^2.0.2",
-    "pg": "^7.18.2"
+    "pg": "^8.0.2",
+    "react": "^16.13.0",
+    "react-cookie": "^4.0.3",
+    "react-dom": "^16.13.0"
   }
 }
