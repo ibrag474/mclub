@@ -13,7 +13,8 @@ function sendEmail(email) {
         from: `No reply <noreply@${config.domain}>`,
         to: email.receiver,
         subject: email.subject,
-        text: email.text
+        text: email.text,
+        html: email.html
     }, (err, info) => {
         if (err) {
             console.log(err)
@@ -35,7 +36,7 @@ exports.sendEmailConfirmationLink = (email, code) => {
     ${config.domain}/lt/patvirtinti_elpasta?code=${code}\n
     Jeigu niekur nesiregistravote, nekrepkite dėmėsio į šį laišką.\n
     Pagarbiai,\nMclub komanda`
-    sendEmail({receiver: email, subject: "El. pašto patvirtinimas", text: confirmationEmailPlain})
+    sendEmail({receiver: email, subject: "El. pašto patvirtinimas", text: confirmationEmailPlain, html: confirmationEmailHTML})
 }
 
 exports.sendPswdResetLink = (email, code) => {
@@ -49,5 +50,5 @@ exports.sendPswdResetLink = (email, code) => {
     ${config.domain}/auth/reset_pswd?code=${code}\n
     Pagarbiai,\n
     Mclub komanda`
-    sendEmail({receiver: email, subject: "Slaptažodžio keitimas", text: confirmationEmailPlain})
+    sendEmail({receiver: email, subject: "Slaptažodžio keitimas", text: confirmationEmailPlain, html: confirmationEmailHTML})
 }
