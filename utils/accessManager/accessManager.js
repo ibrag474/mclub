@@ -6,7 +6,7 @@ exports.checkToken = (req, res, next) => {
 	checkJWTBlackList(token, (blocked) => {
 		if (!blocked) {
 			if (!unauthorizedList[req.method].includes(req.path)) {
-				if (token != null) {
+				if (token !== "undefined") {
 					jwt.decodeToken(token, (err, decoded) => {
 						if (!err) {
 							req.user = decoded
