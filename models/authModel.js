@@ -1,6 +1,7 @@
 const db = require('../utils/db/db')
 const pswdHash = require('../utils/hashPswd')
 const jwt = require('../utils/jwt/jwt')
+const { errCodes } = require('../errCodes')
 
 exports.login = (email, pswd, callback) => {
   db.runQueryWithValues("SELECT auth.userid, auth.password, users.email_confirmed FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
@@ -19,7 +20,7 @@ exports.login = (email, pswd, callback) => {
             }
           })
         } else {
-          callback('Your email is not confirmed', null)
+          callback('Your email is not confirmed', {code: errCodes[1]})
         }
       } else {
         callback('Invalid email provided.', null)

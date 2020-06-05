@@ -5,18 +5,19 @@ exports.login = (req, res) => {
     const json = req.body
     const props = ["email", "password"]
     if (checkProperties(props, json)) {
-        authModel.login(json.email, json.password, (err, token) => {
+        authModel.login(json.email, json.password, (err, response) => {
             if (!err) {
                 res.json({
                     "success": {
                         'message': 'Logged in successfully.',
-                        'token': token
+                        'token': response
                     }
                 })
             } else {
                 res.status(401).json({
                     "error": {
-                        "message": err
+                        "message": err,
+                        "details": response
                     }
                 })
             }
