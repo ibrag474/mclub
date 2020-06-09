@@ -75,26 +75,33 @@ class ImageManager {
 
     uploadMoreImages(advertid, files, callback) {
         const imagesDir = `${this.fileDir}/${advertid}`
-        if (fs.existsSync(imagesDir)) {
-            fs.readdir(imagesDir, (err, existingfiles) => {
-                if (!err) {
-                    let file_name = existingfiles.length
-                    files.forEach(file => {
-                        fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
-                            if (err) {
-                                console.log(err)
-                            }
-                        })
-                        file_name++
-                    })
-                    compress(imagesDir)
-                    callback(null)
-                } else {
-                    console.log(err)
-                    callback("Unknown error occured.")
-                }
+		if (!fs.existsSync(imagesDir)) {
+			fs.mkdir(this.fileDir + '/' + advertid, err => {
+				addImages()
+			})
+		} else {
+			addImages()
+		}
+		function addImages() {
+			fs.readdir(imagesDir, (err, existingfiles) => {
+				if (!err) {
+					let file_name = existingfiles.length
+					files.forEach(file => {
+						fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
+							if (err) {
+								console.log(err)
+							}
+						})
+						file_name++
+					})
+					compress(imagesDir)
+					callback(null)
+				} else {
+					console.log(err)
+					callback("Unknown error occured.")
+				}
             })
-        }
+		}
     }
 
     deleteImages(advertid) {
