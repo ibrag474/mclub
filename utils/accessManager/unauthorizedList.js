@@ -6,9 +6,12 @@ const unauthorizedList = {
 	],
 	
 	POST: [
-		"/api/auth/login",
-		"/api/auth/register",
-		"/api/auth/activation"
+		"/auth/login",
+		"/auth/register",
+		"/auth/confirm_email",
+		"/auth/resend_email_confirmation",
+		"/auth/forgot_password",
+		"/auth/reset_password"
 	],
 	
 	PUT : [],

@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 11.6 (Ubuntu 11.6-1.pgdg18.04+1)
--- Dumped by pg_dump version 11.6 (Ubuntu 11.6-1.pgdg18.04+1)
+-- Dumped from database version 10.13 (Ubuntu 10.13-1.pgdg18.04+1)
+-- Dumped by pg_dump version 10.13 (Ubuntu 10.13-1.pgdg18.04+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -15,6 +15,20 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
+
+--
+-- Name: plpgsql; Type: EXTENSION; Schema: -; Owner: 
+--
+
+CREATE EXTENSION IF NOT EXISTS plpgsql WITH SCHEMA pg_catalog;
+
+
+--
+-- Name: EXTENSION plpgsql; Type: COMMENT; Schema: -; Owner: 
+--
+
+COMMENT ON EXTENSION plpgsql IS 'PL/pgSQL procedural language';
+
 
 --
 -- Name: adverts_advertid_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
@@ -44,7 +58,8 @@ CREATE TABLE public.adverts (
     description text,
     category integer NOT NULL,
     priceincents integer NOT NULL,
-    userid integer NOT NULL
+    userid integer NOT NULL,
+    document_vectors tsvector
 );
 
 
@@ -61,6 +76,46 @@ CREATE TABLE public.auth (
 
 
 ALTER TABLE public.auth OWNER TO ibragim;
+
+--
+-- Name: confirmation_codes; Type: TABLE; Schema: public; Owner: ibragim
+--
+
+CREATE TABLE public.confirmation_codes (
+    type integer NOT NULL,
+    code character varying(64) NOT NULL,
+    userid integer NOT NULL
+);
+
+
+ALTER TABLE public.confirmation_codes OWNER TO ibragim;
+
+--
+-- Name: jwt_id_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
+--
+
+CREATE SEQUENCE public.jwt_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.jwt_id_seq OWNER TO ibragim;
+
+--
+-- Name: jwt_blacklist; Type: TABLE; Schema: public; Owner: ibragim
+--
+
+CREATE TABLE public.jwt_blacklist (
+    id integer DEFAULT nextval('public.jwt_id_seq'::regclass) NOT NULL,
+    jwt text NOT NULL,
+    creation_date date NOT NULL
+);
+
+
+ALTER TABLE public.jwt_blacklist OWNER TO ibragim;
 
 --
 -- Name: user_role; Type: TABLE; Schema: public; Owner: ibragim
@@ -97,7 +152,9 @@ CREATE TABLE public.users (
     name character varying(100) NOT NULL,
     surname character varying(100) NOT NULL,
     regdate timestamp with time zone,
-    email character varying(320)
+    email character varying(320),
+    phone character varying(20) NOT NULL,
+    email_confirmed boolean DEFAULT false NOT NULL
 );
 
 
@@ -112,6 +169,14 @@ ALTER TABLE ONLY public.adverts
 
 
 --
+-- Name: jwt_blacklist jwt_blacklist_pkey; Type: CONSTRAINT; Schema: public; Owner: ibragim
+--
+
+ALTER TABLE ONLY public.jwt_blacklist
+    ADD CONSTRAINT jwt_blacklist_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: ibragim
 --
 
@@ -120,10 +185,17 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: idx_fts_doc_vec; Type: INDEX; Schema: public; Owner: ibragim
+--
+
+CREATE INDEX idx_fts_doc_vec ON public.adverts USING gin (document_vectors);
+
+
+--
 -- Name: SEQUENCE adverts_advertid_seq; Type: ACL; Schema: public; Owner: ibragim
 --
 
-GRANT USAGE ON SEQUENCE public.adverts_advertid_seq TO mclub;
+GRANT SELECT,UPDATE ON SEQUENCE public.adverts_advertid_seq TO mclub;
 
 
 --
@@ -141,6 +213,27 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.auth TO mclub;
 
 
 --
+-- Name: TABLE confirmation_codes; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.confirmation_codes TO mclub;
+
+
+--
+-- Name: SEQUENCE jwt_id_seq; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,UPDATE ON SEQUENCE public.jwt_id_seq TO mclub;
+
+
+--
+-- Name: TABLE jwt_blacklist; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.jwt_blacklist TO mclub;
+
+
+--
 -- Name: TABLE user_role; Type: ACL; Schema: public; Owner: ibragim
 --
 
@@ -151,7 +244,7 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_role TO mclub;
 -- Name: SEQUENCE users_userid_seq; Type: ACL; Schema: public; Owner: ibragim
 --
 
-GRANT USAGE ON SEQUENCE public.users_userid_seq TO mclub;
+GRANT SELECT,UPDATE ON SEQUENCE public.users_userid_seq TO mclub;
 
 
 --
