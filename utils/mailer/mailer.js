@@ -13,7 +13,8 @@ function sendEmail(email) {
         from: `No reply <noreply@${config.domain}>`,
         to: email.receiver,
         subject: email.subject,
-        text: email.text
+        text: email.text,
+        html: email.html
     }, (err, info) => {
         if (err) {
             console.log(err)
