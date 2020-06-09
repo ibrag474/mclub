@@ -1,7 +1,7 @@
 const fs = require("fs")
 const gulp = require('gulp');
 const imagemin = require('gulp-imagemin');
-const imageminJpegtran = require('imagemin-jpegtran')
+const imageminMozjpeg = require('imagemin-mozjpeg')
 
 class ImageManager {
     constructor() {
@@ -188,7 +188,7 @@ class ImageManager {
 function compress(filedir) {
     gulp.src(`${filedir}/*.jpg`)
     .pipe(imagemin([
-        imageminJpegtran({progressive: true})
+        imageminMozjpeg({quality: 75, progressive: true})
     ], {verbose: false, silent: true}))
     .pipe(gulp.dest(`${filedir}/`))
 }
