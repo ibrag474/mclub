@@ -1,10 +1,10 @@
 const { Pool } = require('pg')
 
 const pool = new Pool({
-  user: 'mclub',
+  user: 'userapi',
   host: 'localhost',
   database: 'mclub',
-  password: 'qwerty123456',
+  password: 'mclubApipswd2020',
   port: 5432,
 })
 

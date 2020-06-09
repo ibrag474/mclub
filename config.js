@@ -1,6 +1,6 @@
 const config = {
-    domain: "localhost",
-    port: 8080,
+    domain: "ihoy.l.dedikuoti.lt",
+    port: 3001,
     protocol: "http://",
 }
 
