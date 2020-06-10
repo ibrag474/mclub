@@ -9,30 +9,30 @@ exports.getMyAdverts = (req, res) => {
             res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
         }
     })
-}
-
+}       
 
 exports.searchAdverts = (req, res) => {
     const details = req.query
-    details.query.split(" ").forEach((word, index) => {
-        if (index == 0) details.query = word
-        else details.query += " & " + word
-    });
-
-    if (checkProperties(["query"], details)) {
-        if (details.query != "") {
-            advertsModel.searchAdverts(details, (err, adverts) => {
-                if (!err) {
-                    res.json({ adverts: adverts })
-                } else {
-                    res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
-                }
-            })
+    if (details.hasOwnProperty("query")) {
+        if (details.query.length > 0) {
+            details.query.split(" ").forEach((word, index) => {
+                if (index == 0) details.query = word
+                else details.query += " & " + word
+            });
         } else {
-            res.json({adverts: []})
+            delete details.query
         }
+    }
+    if (Object.keys(details).length > 0) {
+        advertsModel.searchAdverts(details, (err, adverts) => {
+            if (!err) {
+                res.json({ adverts: adverts })
+            } else {
+                res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
+            }
+        })
     } else {
-        res.status(403).json({error: { message: "No search query."}})
+        res.status(403).json({ error: { message: "No search parameters." } })
     }
 }
 
@@ -100,9 +100,9 @@ exports.reorderImages = (req, res) => {
         details.userid = req.user.userid
         advertsModel.reorderAdvertImages(details, (err) => {
             if (!err) {
-                res.json({success: {message: "Successfully changed image order."}})
+                res.json({ success: { message: "Successfully changed image order." } })
             } else {
-                res.status(403).json({error: {message: err}})
+                res.status(403).json({ error: { message: err } })
             }
         })
     } else {
@@ -117,9 +117,9 @@ exports.addPictures = (req, res) => {
         details.userid = req.user.userid
         advertsModel.addAdvertImages(details, (err) => {
             if (!err) {
-                res.json({success: {message: "Successfully added images."}})
+                res.json({ success: { message: "Successfully added images." } })
             } else {
-                res.status(403).json({error: {message: err}})
+                res.status(403).json({ error: { message: err } })
             }
         })
     } else {
@@ -134,9 +134,9 @@ exports.deletePicture = (req, res) => {
         details.userid = req.user.userid
         advertsModel.deleteAdvertImage(details, (err) => {
             if (!err) {
-                res.json({success: {message: "Successfully deleted image."}})
+                res.json({ success: { message: "Successfully deleted image." } })
             } else {
-                res.status(403).json({error: {message: err}})
+                res.status(403).json({ error: { message: err } })
             }
         })
     } else {

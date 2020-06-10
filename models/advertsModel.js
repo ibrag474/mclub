@@ -27,14 +27,33 @@ exports.getMyAdverts = (user, callback) => {
 exports.searchAdverts = (details, callback) => {
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts \
-        WHERE document_vectors @@ to_tsquery($1)",
-        values: [details.query]
+        WHERE 1 = 1",
+        values: []
     }
-    if (details.category != null) {
+    if (details.hasOwnProperty("query")) {
+        console.log("query is not null")
+        query.text += ` AND document_vectors @@ to_tsquery($${query.values.length + 1})`
+        query.values.push(details.query)
+    }
+    if (details.hasOwnProperty("category")) {
         console.log("category is not null")
-        query.text += " AND category = $2"
+        query.text += " AND category = $" + (query.values.length + 1)
         query.values.push(details.category)
-        console.log(query.text)
+    }
+    if (details.hasOwnProperty("minPrice")) {
+        console.log("minPrice is not null")
+        query.text += " AND priceincents > $" + (query.values.length + 1)
+        query.values.push(details.minPrice)
+    }
+    if (details.hasOwnProperty("maxPrice")) {
+        console.log("minPrice is not null")
+        query.text += " AND priceincents < $" + (query.values.length + 1)
+        query.values.push(details.maxPrice)
+    }
+    if (details.hasOwnProperty("city")) {
+        console.log("city is not null")
+        query.text += " AND city = $" + (query.values.length + 1)
+        query.values.push(details.city)
     }
     db.runQuery(query, (err, adverts) => {
         if (!err) {
