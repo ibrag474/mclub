@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 10.13 (Ubuntu 10.13-1.pgdg18.04+1)
--- Dumped by pg_dump version 10.13 (Ubuntu 10.13-1.pgdg18.04+1)
+-- Dumped from database version 11.8 (Ubuntu 11.8-1.pgdg18.04+1)
+-- Dumped by pg_dump version 11.8 (Ubuntu 11.8-1.pgdg18.04+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -15,20 +15,6 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
-
---
--- Name: plpgsql; Type: EXTENSION; Schema: -; Owner: 
---
-
-CREATE EXTENSION IF NOT EXISTS plpgsql WITH SCHEMA pg_catalog;
-
-
---
--- Name: EXTENSION plpgsql; Type: COMMENT; Schema: -; Owner: 
---
-
-COMMENT ON EXTENSION plpgsql IS 'PL/pgSQL procedural language';
-
 
 --
 -- Name: adverts_advertid_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
@@ -59,7 +45,8 @@ CREATE TABLE public.adverts (
     category integer NOT NULL,
     priceincents integer NOT NULL,
     userid integer NOT NULL,
-    document_vectors tsvector
+    document_vectors tsvector,
+    city character varying(50)
 );
 
 
