@@ -75,7 +75,7 @@ exports.getAdvert = (req, res) => {
 
 exports.postAdvert = (req, res) => {
     const details = req.body.advert
-    const props = ["title", "description", "category", "priceincents"]
+    const props = ["title", "description", "category", "priceincents", "city"]
     if (checkProperties(props, details)) {
         advertsModel.postAdvert(req.user, details, (err, message) => {
             if (!err) {
@@ -91,7 +91,7 @@ exports.postAdvert = (req, res) => {
 
 exports.editAdvert = (req, res) => {
     const details = req.body.advert
-    const props = ["advertid", "title", "description", "priceincents"]
+    const props = ["advertid", "title", "description", "priceincents", "city"]
     if (checkProperties(props, details)) {
         advertsModel.editAdvert(req.user, details, (err, message) => {
             if (!err) {

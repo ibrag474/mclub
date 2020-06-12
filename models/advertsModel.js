@@ -142,10 +142,10 @@ exports.postAdvert = (user, details, callback) => {
             if (!err) {
                 if (res.rowCount == 0) {
                     const query = {
-                        text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors, uploaddate) \
-                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)), NOW()) \
+                        text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors, city, uploaddate) \
+                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)), $6, NOW()) \
                     RETURNING advertid",
-                        values: [details.title, details.description, details.category, Math.round(details.priceincents + Number.EPSILON), user.userid]
+                        values: [details.title, details.description, details.category, Math.round(details.priceincents + Number.EPSILON), user.userid, details.city]
                     }
                     db.runQuery(query, (err, success) => {
                         if (!err) {
@@ -174,8 +174,8 @@ exports.editAdvert = (user, details, callback) => {
                 if (res.rowCount == 1) {
                     const query = {
                         text: "UPDATE adverts SET title = (SELECT $1::VARCHAR), description = $2, priceincents = $3,\
-                    document_vectors = (to_tsvector($1) || to_tsvector($2)) WHERE advertid = $4",
-                        values: [details.title, details.description, Math.round(details.priceincents + Number.EPSILON), res.rows[0].advertid]
+                    document_vectors = (to_tsvector($1) || to_tsvector($2)), city = $5 WHERE advertid = $4",
+                        values: [details.title, details.description, Math.round(details.priceincents + Number.EPSILON), res.rows[0].advertid, details.city]
                     }
                     db.runQuery(query, (err, success) => {
                         if (!err) {
