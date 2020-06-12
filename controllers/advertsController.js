@@ -23,7 +23,8 @@ exports.searchAdverts = (req, res) => {
             delete details.query
         }
     }
-    if (Object.keys(details).length > 0) {
+    if (details.hasOwnProperty("query") || details.hasOwnProperty("category") || details.hasOwnProperty("minPrice") 
+    || details.hasOwnProperty("maxPrice") || details.hasOwnProperty("city")) {
         advertsModel.searchAdverts(details, (err, adverts) => {
             if (!err) {
                 res.json({ adverts: adverts })
