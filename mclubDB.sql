@@ -40,13 +40,14 @@ SET default_with_oids = false;
 
 CREATE TABLE public.adverts (
     advertid integer DEFAULT nextval('public.adverts_advertid_seq'::regclass) NOT NULL,
-    title character varying(200),
+    title character varying(200) NOT NULL,
     description text,
     category integer NOT NULL,
     priceincents integer NOT NULL,
     userid integer NOT NULL,
     document_vectors tsvector,
-    city character varying(50)
+    city character varying(50),
+    uploaddate timestamp with time zone
 );
 
 
