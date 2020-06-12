@@ -1,9 +1,30 @@
 const db = require('../utils/db/db')
-const {ImageManager} = require('../utils/fileUpload/imageManager')
+const { ImageManager } = require('../utils/fileUpload/imageManager')
+
+exports.getLatestAdverts = (callback) => {
+    const query = {
+        text: "SELECT adverts.advertid, adverts.title, adverts.priceincents, adverts.uploaddate FROM adverts ORDER BY adverts.uploaddate DESC LIMIT 10",
+        values: []
+    }
+    db.runQuery(query, (err, adverts) => {
+        if (!err) {
+            let imgManager = new ImageManager()
+            imgManager.loadImage(adverts.rows, (imgs) => {
+                imgs.forEach((img, index) => {
+                    adverts.rows[index].image = img
+                });
+                callback(null, adverts.rows)
+            })
+        } else {
+            console.log(err)
+            callback("Failed to load latest adverts.", null)
+        }
+    })
+}
 
 exports.getMyAdverts = (user, callback) => {
     const query = {
-        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.category, adverts.priceincents FROM adverts \
+        text: "SELECT adverts.advertid, adverts.title, adverts.priceincents FROM adverts \
         WHERE userid = $1",
         values: [user]
     }
@@ -26,7 +47,7 @@ exports.getMyAdverts = (user, callback) => {
 
 exports.searchAdverts = (details, callback) => {
     const query = {
-        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts \
+        text: "SELECT adverts.advertid, adverts.title, adverts.priceincents FROM adverts \
         WHERE 1 = 1",
         values: []
     }
@@ -116,56 +137,56 @@ exports.getAdvert = (details, callback) => {
 }
 
 exports.postAdvert = (user, details, callback) => {
-    db.runQueryWithValues('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category= $3', 
-    [details.title, details.description, details.category], (err, res) => {
-        if (!err) {
-            if (res.rowCount == 0) {
-                const query = {
-                    text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors) \
-                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2))) \
+    db.runQueryWithValues('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category= $3',
+        [details.title, details.description, details.category], (err, res) => {
+            if (!err) {
+                if (res.rowCount == 0) {
+                    const query = {
+                        text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors, uploaddate) \
+                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)), NOW()) \
                     RETURNING advertid",
-                    values: [details.title, details.description, details.category, Math.round(details.priceincents  + Number.EPSILON), user.userid]
-                }
-                db.runQuery(query, (err, success) => {
-                    if (!err) {
-                        let images = new ImageManager()
-                        images.uploadImages(success.rows[0].advertid, details.images)
-                        callback(err, "Advertisement successfully created.")
-                    } else {
-                        console.log(err)
-                        callback("Failed to save.", null)
+                        values: [details.title, details.description, details.category, Math.round(details.priceincents + Number.EPSILON), user.userid]
                     }
-                })
+                    db.runQuery(query, (err, success) => {
+                        if (!err) {
+                            let images = new ImageManager()
+                            images.uploadImages(success.rows[0].advertid, details.images)
+                            callback(err, "Advertisement successfully created.")
+                        } else {
+                            console.log(err)
+                            callback("Failed to save.", null)
+                        }
+                    })
+                } else {
+                    callback("Dublicate found.", null)
+                }
             } else {
-                callback("Dublicate found.", null)
+                console.log(err)
+                callback("Try again later.", null)
             }
-        } else {
-            console.log(err)
-            callback("Try again later.", null)
-        }
-    })
+        })
 }
 
 exports.editAdvert = (user, details, callback) => {
     db.runQueryWithValues('SELECT advertid FROM adverts WHERE advertid = $1 AND userid = $2',
-    [details.advertid, user.userid], (err, res) => {
-        if (!err) {
-            if (res.rowCount == 1) {
-                const query = {
-                    text: "UPDATE adverts SET title = (SELECT $1::VARCHAR), description = $2, priceincents = $3,\
+        [details.advertid, user.userid], (err, res) => {
+            if (!err) {
+                if (res.rowCount == 1) {
+                    const query = {
+                        text: "UPDATE adverts SET title = (SELECT $1::VARCHAR), description = $2, priceincents = $3,\
                     document_vectors = (to_tsvector($1) || to_tsvector($2)) WHERE advertid = $4",
-                    values: [details.title, details.description, Math.round(details.priceincents  + Number.EPSILON), res.rows[0].advertid]
-                }
-                db.runQuery(query, (err, success) => {
-                    if (!err) {
-                        callback(null, "Advert updated successfully.")
-                    } else {
-                        callback(err, null)
+                        values: [details.title, details.description, Math.round(details.priceincents + Number.EPSILON), res.rows[0].advertid]
                     }
-                })
-            } else callback("Incorrect advert id.", null)
-        }
-    })
+                    db.runQuery(query, (err, success) => {
+                        if (!err) {
+                            callback(null, "Advert updated successfully.")
+                        } else {
+                            callback(err, null)
+                        }
+                    })
+                } else callback("Incorrect advert id.", null)
+            }
+        })
 }
 
 exports.deleteAdvert = (user, advertid, callback) => {

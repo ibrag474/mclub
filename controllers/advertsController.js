@@ -1,6 +1,16 @@
 const advertsModel = require('../models/advertsModel')
 const { checkProperties } = require('../utils/checkProperties')
 
+exports.getLatestAdverts = (req, res) => {
+    advertsModel.getLatestAdverts((err, adverts) => {
+        if (!err) {
+            res.json({adverts: adverts})
+        } else {
+            res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } })
+        }
+    })
+}
+
 exports.getMyAdverts = (req, res) => {
     advertsModel.getMyAdverts(req.user.userid, (err, myAdverts) => {
         if (!err) {

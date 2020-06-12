@@ -2,7 +2,8 @@ const unauthorizedList = {
 	GET: [
 		"/adverts/search",
 		"/adverts",
-		"/adverts/advert"
+		"/adverts/advert",
+		"/adverts/latest"
 	],
 	
 	POST: [
