@@ -60,6 +60,16 @@ exports.getAdvertsByCategory = (req, res) => {
     }
 }
 
+exports.getCategories = (req, res) => {
+    advertsModel.loadCategories((err, categories) => {
+        if (!err) {
+            res.json({ categories: categories })
+        } else {
+            res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
+        }
+    })
+}
+
 exports.getAdvert = (req, res) => {
     const details = req.query
     if (checkProperties(["advertid"], details)) {

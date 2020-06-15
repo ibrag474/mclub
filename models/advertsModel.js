@@ -22,6 +22,21 @@ exports.getLatestAdverts = (callback) => {
     })
 }
 
+exports.loadCategories = (callback) => {
+    const query = {
+        text: "SELECT id, name, parent_id FROM advert_category",
+        values: []
+    }
+    db.runQuery(query, (err, categories) => {
+        if (!err) {
+            callback(null, categories.rows)
+        } else {
+            console.log(err)
+            callback("Failed to retrieve data.", null)
+        }
+    })
+}
+
 exports.getMyAdverts = (user, callback) => {
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.priceincents FROM adverts \
