@@ -125,7 +125,7 @@ exports.getAdvertsByCategory = (details, callback) => {
 
 exports.getAdvert = (details, callback) => {
     const query = {
-        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents, adverts.category, adverts.city, users.name, users.phone FROM adverts \
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents, adverts.category_id, adverts.city, users.name, users.phone FROM adverts \
         INNER JOIN users ON adverts.userid = users.userid WHERE adverts.advertid = $1",
         values: [details.advertid]
     }
@@ -152,12 +152,12 @@ exports.getAdvert = (details, callback) => {
 }
 
 exports.postAdvert = (user, details, callback) => {
-    db.runQueryWithValues('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category= $3',
+    db.runQueryWithValues('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category_id= $3',
         [details.title, details.description, details.category], (err, res) => {
             if (!err) {
                 if (res.rowCount == 0) {
                     const query = {
-                        text: "INSERT INTO adverts (title, description, category, priceincents, userid, document_vectors, city, uploaddate) \
+                        text: "INSERT INTO adverts (title, description, category_id, priceincents, userid, document_vectors, city, uploaddate) \
                     VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)), $6, NOW()) \
                     RETURNING advertid",
                         values: [details.title, details.description, details.category, Math.round(details.priceincents + Number.EPSILON), user.userid, details.city]
