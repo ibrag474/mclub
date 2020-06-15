@@ -71,7 +71,7 @@ exports.searchAdverts = (details, callback) => {
         query.values.push(details.query)
     }
     if (details.hasOwnProperty("category")) {
-        query.text += " AND category = $" + (query.values.length + 1)
+        query.text += " AND category_id = $" + (query.values.length + 1)
         query.values.push(details.category)
     }
     if (details.hasOwnProperty("minPrice")) {
@@ -104,7 +104,7 @@ exports.searchAdverts = (details, callback) => {
 
 exports.getAdvertsByCategory = (details, callback) => {
     const query = {
-        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts WHERE category = $1",
+        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts WHERE category_id = $1",
         values: [details.category]
     }
     db.runQuery(query, (err, adverts) => {
