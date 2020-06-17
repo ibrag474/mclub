@@ -1,16 +1,11 @@
 const unauthorizedList = {
 	GET: [
-<<<<<<< HEAD
 		"/api/adverts/search",
 		"/api/adverts",
-		"/api/adverts/advert"
-=======
-		"/adverts/search",
-		"/adverts",
-		"/adverts/advert",
-		"/adverts/latest",
-		"/adverts/categories"
->>>>>>> development
+		"/api/adverts/advert",
+		"/api/adverts/latest",
+		"/api/adverts/categories"
+
 	],
 	
 	POST: [
