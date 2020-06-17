@@ -2,8 +2,8 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 10.13 (Ubuntu 10.13-1.pgdg18.04+1)
--- Dumped by pg_dump version 10.13 (Ubuntu 10.13-1.pgdg18.04+1)
+-- Dumped from database version 11.8 (Ubuntu 11.8-1.pgdg18.04+1)
+-- Dumped by pg_dump version 11.8 (Ubuntu 11.8-1.pgdg18.04+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -17,18 +17,35 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Name: plpgsql; Type: EXTENSION; Schema: -; Owner: 
+-- Name: advert_category_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
 --
 
-CREATE EXTENSION IF NOT EXISTS plpgsql WITH SCHEMA pg_catalog;
+CREATE SEQUENCE public.advert_category_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
 
+
+ALTER TABLE public.advert_category_seq OWNER TO ibragim;
+
+SET default_tablespace = '';
+
+SET default_with_oids = false;
 
 --
--- Name: EXTENSION plpgsql; Type: COMMENT; Schema: -; Owner: 
+-- Name: advert_category; Type: TABLE; Schema: public; Owner: ibragim
 --
 
-COMMENT ON EXTENSION plpgsql IS 'PL/pgSQL procedural language';
+CREATE TABLE public.advert_category (
+    id integer DEFAULT nextval('public.advert_category_seq'::regclass) NOT NULL,
+    name character varying(50) NOT NULL,
+    parent_id integer
+);
 
+
+ALTER TABLE public.advert_category OWNER TO ibragim;
 
 --
 -- Name: adverts_advertid_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
@@ -44,22 +61,20 @@ CREATE SEQUENCE public.adverts_advertid_seq
 
 ALTER TABLE public.adverts_advertid_seq OWNER TO ibragim;
 
-SET default_tablespace = '';
-
-SET default_with_oids = false;
-
 --
 -- Name: adverts; Type: TABLE; Schema: public; Owner: ibragim
 --
 
 CREATE TABLE public.adverts (
     advertid integer DEFAULT nextval('public.adverts_advertid_seq'::regclass) NOT NULL,
-    title character varying(200),
+    title character varying(200) NOT NULL,
     description text,
-    category integer NOT NULL,
+    category_id integer NOT NULL,
     priceincents integer NOT NULL,
     userid integer NOT NULL,
-    document_vectors tsvector
+    document_vectors tsvector,
+    city character varying(50),
+    uploaddate timestamp with time zone
 );
 
 
@@ -161,6 +176,14 @@ CREATE TABLE public.users (
 ALTER TABLE public.users OWNER TO ibragim;
 
 --
+-- Name: advert_category advert_category_pkey; Type: CONSTRAINT; Schema: public; Owner: ibragim
+--
+
+ALTER TABLE ONLY public.advert_category
+    ADD CONSTRAINT advert_category_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: adverts adverts_pkey; Type: CONSTRAINT; Schema: public; Owner: ibragim
 --
 
@@ -189,6 +212,20 @@ ALTER TABLE ONLY public.users
 --
 
 CREATE INDEX idx_fts_doc_vec ON public.adverts USING gin (document_vectors);
+
+
+--
+-- Name: SEQUENCE advert_category_seq; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT ALL ON SEQUENCE public.advert_category_seq TO mclub;
+
+
+--
+-- Name: TABLE advert_category; Type: ACL; Schema: public; Owner: ibragim
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.advert_category TO mclub;
 
 
 --

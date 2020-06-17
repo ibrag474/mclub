@@ -1,7 +1,6 @@
 const fs = require("fs")
-const gulp = require('gulp');
-const imagemin = require('gulp-imagemin');
-const imageminJpegtran = require('imagemin-jpegtran')
+const imagemin = require('imagemin');
+const imageminMozjpeg = require('imagemin-mozjpeg')
 
 class ImageManager {
     constructor() {
@@ -41,7 +40,7 @@ class ImageManager {
         const advertsImg = adverts.map(advert => {
             const id = advert.advertid
             const file_Dir = `${this.fileDir}/${id}`
-            if (fs.existsSync(file_Dir) 
+            if (fs.existsSync(file_Dir)
                 && fs.readdirSync(file_Dir).length > 0) {
                 const files = fs.readdirSync(file_Dir)
                 if (files.length > 0) {
@@ -62,14 +61,18 @@ class ImageManager {
             fs.mkdir(this.fileDir + '/' + advertid, err => {
                 if (!err) {
                     const imagesDir = this.fileDir + '/' + advertid
+                    let files_to_compress_list = []
                     files.forEach((file, index) => {
+                        files_to_compress_list.push(`${imagesDir}/${index}.jpg`)
                         fs.writeFile(`${imagesDir}/${index}.jpg`, file, 'base64', err => {
-                            if (err) {
+                            if (!err) {
+                                
+                            } else {
                                 console.log(err)
                             }
                         })
                     })
-                    compress(imagesDir)
+                    compress(imagesDir, files_to_compress_list)
                 } else {
                     console.log(error)
                 }
@@ -79,33 +82,36 @@ class ImageManager {
 
     uploadMoreImages(advertid, files, callback) {
         const imagesDir = `${this.fileDir}/${advertid}`
-		if (!fs.existsSync(imagesDir)) {
-			fs.mkdir(this.fileDir + '/' + advertid, err => {
-				addImages()
-			})
-		} else {
-			addImages()
-		}
-		function addImages() {
-			fs.readdir(imagesDir, (err, existingfiles) => {
-				if (!err) {
-					let file_name = existingfiles.length
-					files.forEach(file => {
-						fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
-							if (err) {
-								console.log(err)
-							}
-						})
-						file_name++
-					})
-					compress(imagesDir)
-					callback(null)
-				} else {
-					console.log(err)
-					callback("Unknown error occured.")
-				}
+        if (!fs.existsSync(imagesDir)) {
+            fs.mkdir(this.fileDir + '/' + advertid, err => {
+                addImages()
             })
-		}
+        } else {
+            addImages()
+        }
+        function addImages() {
+            fs.readdir(imagesDir, (err, existingfiles) => {
+                if (!err) {
+                    let file_name = existingfiles.length
+                    let files_to_compress_list = []
+                    files.forEach(file => {
+                        files_to_compress_list.push(`${imagesDir}/${file_name}.jpg`)
+                        fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
+                            if (!err) {
+                            } else {
+                                console.log(err)
+                            }
+                        })
+                        file_name++
+                    })
+                    compress(imagesDir, files_to_compress_list)
+                    callback(null)
+                } else {
+                    console.log(err)
+                    callback("Unknown error occured.")
+                }
+            })
+        }
     }
 
     deleteImages(advertid) {
@@ -189,12 +195,11 @@ class ImageManager {
     }
 }
 
-function compress(filedir) {
-    gulp.src(`${filedir}/*.jpg`)
-    .pipe(imagemin([
-        imageminJpegtran({progressive: true})
-    ], {verbose: false, silent: true}))
-    .pipe(gulp.dest(`${filedir}/`))
+async function compress(filedir, files_to_compress_list) {
+    const files = await imagemin(files_to_compress_list, {
+        destination: filedir,
+        plugins: [imageminMozjpeg({quality: 85, progressive: true})]
+    })
 }
 
 module.exports = {
