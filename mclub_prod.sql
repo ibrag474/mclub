@@ -201,8 +201,7 @@ COPY public.advert_category (id, name, parent_id) FROM stdin;
 -- Data for Name: adverts; Type: TABLE DATA; Schema: public; Owner: mclub
 --
 
-COPY public.adverts (advertid, title, description, category, priceincents, userid, document_vectors) FROM stdin;
-1	Kartoninė buda šuniui	Kartoninės budos jūsų šuniui.	1	3000	1	'buda':2 'budo':5 'jūsų':6 'kartoninė':1,4 'šuniui':3,7
+COPY public.adverts (advertid, title, description, category_id, priceincents, userid, document_vectors, city, uploaddate) FROM stdin;
 \.
 
 
@@ -211,8 +210,23 @@ COPY public.adverts (advertid, title, description, category, priceincents, useri
 --
 
 COPY public.auth (userid, password) FROM stdin;
-2	$2b$10$ew/UtAxoRfHCDTWjWAKMeeHE3xmECeOCxlixVuOl.roXgqlheaFF2
-1	$2b$10$kRwlAe1Rs6GR0MpkhQ3qKe/aNDf04z.lLNn5jeTb5a0/569GYNZwS
+1	$2b$10$foae.pefXl088l3TqHhp4e11wSy5upNaPNjaMgcyS.UJmcLsY.26.
+\.
+
+
+--
+-- Data for Name: confirmation_codes; Type: TABLE DATA; Schema: public; Owner: mclub
+--
+
+COPY public.confirmation_codes (type, code, userid) FROM stdin;
+\.
+
+
+--
+-- Data for Name: jwt_blacklist; Type: TABLE DATA; Schema: public; Owner: mclub
+--
+
+COPY public.jwt_blacklist (id, jwt, creation_date) FROM stdin;
 \.
 
 
@@ -222,7 +236,6 @@ COPY public.auth (userid, password) FROM stdin;
 
 COPY public.user_role (userid, role) FROM stdin;
 1	0
-2	0
 \.
 
 
@@ -231,8 +244,7 @@ COPY public.user_role (userid, role) FROM stdin;
 --
 
 COPY public.users (userid, name, surname, regdate, email, phone, email_confirmed) FROM stdin;
-1	Ibragim	Šabanovič	2020-03-05 21:03:58.072933+02	ibragimsabanovic91@gmail.com	+37061413004	t
-2	Jevgenij	Safarevič	2020-04-14 19:26:56.877849+03	jevgenij.s@inbox.lt	861935386	t
+1	Ibragim	Šabanovič	2020-06-17 22:53:04.419136+03	ibragimsabanovic91@gmail.com	+37061413004	t
 \.
 
 
@@ -247,21 +259,21 @@ SELECT pg_catalog.setval('public.advert_category_seq', 1, false);
 -- Name: adverts_advertid_seq; Type: SEQUENCE SET; Schema: public; Owner: mclub
 --
 
-SELECT pg_catalog.setval('public.adverts_advertid_seq', 1, true);
+SELECT pg_catalog.setval('public.adverts_advertid_seq', 1, false);
 
 
 --
 -- Name: jwt_id_seq; Type: SEQUENCE SET; Schema: public; Owner: mclub
 --
 
-SELECT pg_catalog.setval('public.jwt_id_seq', 1, true);
+SELECT pg_catalog.setval('public.jwt_id_seq', 1, false);
 
 
 --
 -- Name: users_userid_seq; Type: SEQUENCE SET; Schema: public; Owner: mclub
 --
 
-SELECT pg_catalog.setval('public.users_userid_seq', 2, true);
+SELECT pg_catalog.setval('public.users_userid_seq', 1, false);
 
 
 --
