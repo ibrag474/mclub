@@ -185,34 +185,29 @@ exports.resetPassword = (code, password, callback) => {
 }
 
 function createAccount(json, callback) {
-  db.runQueryWithValues('INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4) RETURNING userid',
-    [json.name, json.surname, json.email, json.phone],
-    (err, res) => {
-      if (!err) {
-        const userid = res.rows[0].userid
-        pswdHash.hash(json.password, (err, hash) => {
-          if (hash != null) {
-            json.pswdHash = hash
-            const confirmationLink = generateActivationLink(json.email)
-            const queries = [
-              { text: "INSERT INTO auth (userid, password) VALUES($1, $2)", values: [userid, json.pswdHash]},
-              { text: "INSERT INTO user_role (userid, role) VALUES($1, $2)", values: [userid, 0]},
-              { text: "INSERT INTO confirmation_codes (type, code, userid) VALUES($1, $2, $3)", values: [0, confirmationLink, userid] }
-            ]
-            db.runTransactions(queries, (err, res) => {
-              if (!err) {
-                const mailer = require('../utils/mailer/mailer')
-                mailer.sendEmailConfirmationLink(json.email, confirmationLink)
-                callback(null, true)
-              } else {
-                callback("Failed to save information", null)
-              }
-            })
-          }
-        })
-      } else {
-        callback(err, false);
-      }
+  pswdHash.hash(json.password, (err, hash) => {
+    if (hash != null) {
+      json.pswdHash = hash
+      const confirmationLink = generateActivationLink(json.email)
+      const queries = [
+        { text: "INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4)",
+        values: [json.name, json.surname, json.email, json.phone] },
+        { text: "INSERT INTO auth (userid, password) VALUES((SELECT currval('users_userid_seq')), $1)", values: [json.pswdHash]},
+        { text: "INSERT INTO user_role (userid, role) VALUES((SELECT currval('users_userid_seq')), $1)", values: [0]},
+        { text: "INSERT INTO confirmation_codes (type, code, userid) VALUES($1, $2, (SELECT currval('users_userid_seq')))",
+         values: [0, confirmationLink] }
+      ]
+      db.runTransactions(queries, (err, res) => {
+        if (!err) {
+          const mailer = require('../utils/mailer/mailer')
+          mailer.sendEmailConfirmationLink(json.email, confirmationLink)
+          callback(null, true)
+        } else {
+          console.log(err)
+          callback("Failed to save information", null)
+        }
+      })
+    }
   })
 }
 
