@@ -4,13 +4,13 @@ const jwt = require('../utils/jwt/jwt')
 const { errCodes } = require('../errCodes')
 
 exports.login = (email, pswd, callback) => {
-  db.runQueryWithValues("SELECT auth.userid, auth.password, users.email_confirmed FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
-      WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [email], (err, res) => {
+  db.runQueryWithValues("SELECT auth.userid, auth.password, users.email_confirmed, user_role.role FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
+      FULL OUTER JOIN user_role ON auth.userid = user_role.userid WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [email], (err, res) => {
       if (!err && res.rowCount == 1) {
         if (res.rows[0].email_confirmed) {
           pswdHash.compare(pswd, res.rows[0].password, (err, match) => {
             if (match) {
-                jwt.signToken({ userid: res.rows[0].userid }, null, (err, token) => {
+                jwt.signToken({ userid: res.rows[0].userid, role: res.rows[0].role }, null, (err, token) => {
                   if (!err) {
                     callback(null, token)
                   }
