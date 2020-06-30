@@ -8,6 +8,7 @@ const unauthorizedList = {
 	],
 	
 	POST: [
+		"/auth/facebook",
 		"/auth/login",
 		"/auth/register",
 		"/auth/confirm_email",

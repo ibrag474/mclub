@@ -28,6 +28,44 @@ exports.login = (email, pswd, callback) => {
     })
 }
 
+exports.loginWithFacebook = (data, callback) => {
+  db.runQueryWithValues('SELECT userid FROM users WHERE email = $1',
+    [data.email], (err, res) => {
+      if (!err) {
+        function login() {
+          db.runQueryWithValues("SELECT auth.userid, user_role.role FROM auth FULL OUTER JOIN user_role ON auth.userid = user_role.userid \
+          WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [data.email], (err, res) => {
+            jwt.signToken({ userid: res.rows[0].userid, role: res.rows[0].role }, null, (err, token) => {
+              if (!err) {
+                callback(null, token)
+              }
+            })
+          })
+        }
+        if (res.rowCount == 1) {
+          login()
+          
+        } else {
+          //create account and login
+          const queries = [
+            { text: "INSERT INTO users (name, surname, email, regdate) VALUES($1, $2, $3, NOW())",
+            values: [data.first_name, data.last_name, data.email] },
+            { text: "INSERT INTO auth (userid) VALUES((SELECT currval('users_userid_seq')))", values: []},
+            { text: "INSERT INTO user_role (userid, role) VALUES((SELECT currval('users_userid_seq')), $1)", values: [0]}
+          ]
+          db.runTransactions(queries, (err, res) => {
+            if (!err) {
+              login()
+            } else {
+              console.log(err)
+              callback("Failed to save information", null)
+            }
+          })
+        }
+      }
+    })
+}
+
 exports.register = (json, callback) => {
   db.runQueryWithValues('SELECT userid FROM users WHERE email = $1',
     [json.email], (err, res) => {
