@@ -1,5 +1,34 @@
 const advertsModel = require('../models/advertsModel')
 const { checkProperties } = require('../utils/checkProperties')
+const { roles } = require('../utils/accessManager/roles')
+const e = require('express')
+
+exports.grantAccess = (action, resource) => {
+    return async (req, res, next) => {
+        let details
+        if (req.method !== "GET" && req.method !== "DELETE") details = req.body.advert
+        else details = req.query
+        if (checkProperties(["advertid"], details)) {
+            advertsModel.getOwner(req.user.userid, details.advertid, owner => {
+                if (owner) {
+                    if (roles[req.user.role][action]['own'].includes(resource)) {
+                        next()
+                    } else {
+                        res.status(401).json({ error: { message: "You don't have permission to affect that resource." } })
+                    }
+                } else {
+                    if (roles[req.user.role][action]['any'].includes(resource)) {
+                        next()
+                    } else {
+                        res.status(401).json({ error: { message: "You don't have permission to affect that resource." } })
+                    }
+                }
+            })
+        } else {
+            res.status(401).json({ error: { message: "Invalid request, unable to grant access." } })
+        }
+    }
+}
 
 exports.getLatestAdverts = (req, res) => {
     advertsModel.getLatestAdverts((err, adverts) => {
@@ -91,7 +120,7 @@ exports.postAdvert = (req, res) => {
             if (!err) {
                 res.json({ success: { message: message } })
             } else {
-                res.status(403).json({ error: { message: "Failed to create advert.", exception: err } });
+                res.status(403).json({ error: { message: "Failed to create advert.", exception: err, details: message } });
             }
         })
     } else {
@@ -168,7 +197,7 @@ exports.deletePicture = (req, res) => {
 exports.deleteAdvert = (req, res) => {
     const details = req.query.advertid
     if (details != null) {
-        advertsModel.deleteAdvert(req.user, details, (err, message) => {
+        advertsModel.deleteAdvert(details, (err, message) => {
             if (!err) {
                 res.json({ success: { message: message } })
             } else {

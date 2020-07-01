@@ -17,7 +17,7 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Name: advert_category_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
+-- Name: advert_category_seq; Type: SEQUENCE; Schema: public; Owner: mclub
 --
 
 CREATE SEQUENCE public.advert_category_seq
@@ -28,14 +28,14 @@ CREATE SEQUENCE public.advert_category_seq
     CACHE 1;
 
 
-ALTER TABLE public.advert_category_seq OWNER TO ibragim;
+ALTER TABLE public.advert_category_seq OWNER TO mclub;
 
 SET default_tablespace = '';
 
 SET default_with_oids = false;
 
 --
--- Name: advert_category; Type: TABLE; Schema: public; Owner: ibragim
+-- Name: advert_category; Type: TABLE; Schema: public; Owner: mclub
 --
 
 CREATE TABLE public.advert_category (
@@ -45,10 +45,10 @@ CREATE TABLE public.advert_category (
 );
 
 
-ALTER TABLE public.advert_category OWNER TO ibragim;
+ALTER TABLE public.advert_category OWNER TO mclub;
 
 --
--- Name: adverts_advertid_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
+-- Name: adverts_advertid_seq; Type: SEQUENCE; Schema: public; Owner: mclub
 --
 
 CREATE SEQUENCE public.adverts_advertid_seq
@@ -59,10 +59,10 @@ CREATE SEQUENCE public.adverts_advertid_seq
     CACHE 1;
 
 
-ALTER TABLE public.adverts_advertid_seq OWNER TO ibragim;
+ALTER TABLE public.adverts_advertid_seq OWNER TO mclub;
 
 --
--- Name: adverts; Type: TABLE; Schema: public; Owner: ibragim
+-- Name: adverts; Type: TABLE; Schema: public; Owner: mclub
 --
 
 CREATE TABLE public.adverts (
@@ -78,22 +78,22 @@ CREATE TABLE public.adverts (
 );
 
 
-ALTER TABLE public.adverts OWNER TO ibragim;
+ALTER TABLE public.adverts OWNER TO mclub;
 
 --
--- Name: auth; Type: TABLE; Schema: public; Owner: ibragim
+-- Name: auth; Type: TABLE; Schema: public; Owner: mclub
 --
 
 CREATE TABLE public.auth (
     userid integer NOT NULL,
-    password character varying(64) NOT NULL
+    password character varying(64)
 );
 
 
-ALTER TABLE public.auth OWNER TO ibragim;
+ALTER TABLE public.auth OWNER TO mclub;
 
 --
--- Name: confirmation_codes; Type: TABLE; Schema: public; Owner: ibragim
+-- Name: confirmation_codes; Type: TABLE; Schema: public; Owner: mclub
 --
 
 CREATE TABLE public.confirmation_codes (
@@ -103,10 +103,10 @@ CREATE TABLE public.confirmation_codes (
 );
 
 
-ALTER TABLE public.confirmation_codes OWNER TO ibragim;
+ALTER TABLE public.confirmation_codes OWNER TO mclub;
 
 --
--- Name: jwt_id_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
+-- Name: jwt_id_seq; Type: SEQUENCE; Schema: public; Owner: mclub
 --
 
 CREATE SEQUENCE public.jwt_id_seq
@@ -117,10 +117,10 @@ CREATE SEQUENCE public.jwt_id_seq
     CACHE 1;
 
 
-ALTER TABLE public.jwt_id_seq OWNER TO ibragim;
+ALTER TABLE public.jwt_id_seq OWNER TO mclub;
 
 --
--- Name: jwt_blacklist; Type: TABLE; Schema: public; Owner: ibragim
+-- Name: jwt_blacklist; Type: TABLE; Schema: public; Owner: mclub
 --
 
 CREATE TABLE public.jwt_blacklist (
@@ -130,10 +130,10 @@ CREATE TABLE public.jwt_blacklist (
 );
 
 
-ALTER TABLE public.jwt_blacklist OWNER TO ibragim;
+ALTER TABLE public.jwt_blacklist OWNER TO mclub;
 
 --
--- Name: user_role; Type: TABLE; Schema: public; Owner: ibragim
+-- Name: user_role; Type: TABLE; Schema: public; Owner: mclub
 --
 
 CREATE TABLE public.user_role (
@@ -142,10 +142,10 @@ CREATE TABLE public.user_role (
 );
 
 
-ALTER TABLE public.user_role OWNER TO ibragim;
+ALTER TABLE public.user_role OWNER TO mclub;
 
 --
--- Name: users_userid_seq; Type: SEQUENCE; Schema: public; Owner: ibragim
+-- Name: users_userid_seq; Type: SEQUENCE; Schema: public; Owner: mclub
 --
 
 CREATE SEQUENCE public.users_userid_seq
@@ -156,10 +156,10 @@ CREATE SEQUENCE public.users_userid_seq
     CACHE 1;
 
 
-ALTER TABLE public.users_userid_seq OWNER TO ibragim;
+ALTER TABLE public.users_userid_seq OWNER TO mclub;
 
 --
--- Name: users; Type: TABLE; Schema: public; Owner: ibragim
+-- Name: users; Type: TABLE; Schema: public; Owner: mclub
 --
 
 CREATE TABLE public.users (
@@ -168,15 +168,15 @@ CREATE TABLE public.users (
     surname character varying(100) NOT NULL,
     regdate timestamp with time zone,
     email character varying(320),
-    phone character varying(20) NOT NULL,
+    phone character varying(20),
     email_confirmed boolean DEFAULT false NOT NULL
 );
 
 
-ALTER TABLE public.users OWNER TO ibragim;
+ALTER TABLE public.users OWNER TO mclub;
 
 --
--- Name: advert_category advert_category_pkey; Type: CONSTRAINT; Schema: public; Owner: ibragim
+-- Name: advert_category advert_category_pkey; Type: CONSTRAINT; Schema: public; Owner: mclub
 --
 
 ALTER TABLE ONLY public.advert_category
@@ -184,7 +184,7 @@ ALTER TABLE ONLY public.advert_category
 
 
 --
--- Name: adverts adverts_pkey; Type: CONSTRAINT; Schema: public; Owner: ibragim
+-- Name: adverts adverts_pkey; Type: CONSTRAINT; Schema: public; Owner: mclub
 --
 
 ALTER TABLE ONLY public.adverts
@@ -192,7 +192,7 @@ ALTER TABLE ONLY public.adverts
 
 
 --
--- Name: jwt_blacklist jwt_blacklist_pkey; Type: CONSTRAINT; Schema: public; Owner: ibragim
+-- Name: jwt_blacklist jwt_blacklist_pkey; Type: CONSTRAINT; Schema: public; Owner: mclub
 --
 
 ALTER TABLE ONLY public.jwt_blacklist
@@ -200,7 +200,7 @@ ALTER TABLE ONLY public.jwt_blacklist
 
 
 --
--- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: ibragim
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: mclub
 --
 
 ALTER TABLE ONLY public.users
@@ -208,87 +208,18 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: idx_fts_doc_vec; Type: INDEX; Schema: public; Owner: ibragim
+-- Name: idx_fts_doc_vec; Type: INDEX; Schema: public; Owner: mclub
 --
 
 CREATE INDEX idx_fts_doc_vec ON public.adverts USING gin (document_vectors);
 
 
 --
--- Name: SEQUENCE advert_category_seq; Type: ACL; Schema: public; Owner: ibragim
+-- Name: TABLE auth; Type: ACL; Schema: public; Owner: mclub
 --
 
-GRANT ALL ON SEQUENCE public.advert_category_seq TO mclub;
-
-
---
--- Name: TABLE advert_category; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.advert_category TO mclub;
-
-
---
--- Name: SEQUENCE adverts_advertid_seq; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,UPDATE ON SEQUENCE public.adverts_advertid_seq TO mclub;
-
-
---
--- Name: TABLE adverts; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.adverts TO mclub;
-
-
---
--- Name: TABLE auth; Type: ACL; Schema: public; Owner: ibragim
---
-
+REVOKE ALL ON TABLE public.auth FROM mclub;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.auth TO mclub;
-
-
---
--- Name: TABLE confirmation_codes; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.confirmation_codes TO mclub;
-
-
---
--- Name: SEQUENCE jwt_id_seq; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,UPDATE ON SEQUENCE public.jwt_id_seq TO mclub;
-
-
---
--- Name: TABLE jwt_blacklist; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.jwt_blacklist TO mclub;
-
-
---
--- Name: TABLE user_role; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_role TO mclub;
-
-
---
--- Name: SEQUENCE users_userid_seq; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,UPDATE ON SEQUENCE public.users_userid_seq TO mclub;
-
-
---
--- Name: TABLE users; Type: ACL; Schema: public; Owner: ibragim
---
-
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.users TO mclub;
 
 
 --

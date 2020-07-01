@@ -4,13 +4,13 @@ const jwt = require('../utils/jwt/jwt')
 const { errCodes } = require('../errCodes')
 
 exports.login = (email, pswd, callback) => {
-  db.runQueryWithValues("SELECT auth.userid, auth.password, users.email_confirmed FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
-      WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [email], (err, res) => {
+  db.runQueryWithValues("SELECT auth.userid, auth.password, users.email_confirmed, user_role.role FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
+      FULL OUTER JOIN user_role ON auth.userid = user_role.userid WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [email], (err, res) => {
       if (!err && res.rowCount == 1) {
         if (res.rows[0].email_confirmed) {
           pswdHash.compare(pswd, res.rows[0].password, (err, match) => {
             if (match) {
-                jwt.signToken({ userid: res.rows[0].userid }, null, (err, token) => {
+                jwt.signToken({ userid: res.rows[0].userid, role: res.rows[0].role }, null, (err, token) => {
                   if (!err) {
                     callback(null, token)
                   }
@@ -24,6 +24,44 @@ exports.login = (email, pswd, callback) => {
         }
       } else {
         callback('Invalid email provided.', null)
+      }
+    })
+}
+
+exports.loginWithFacebook = (data, callback) => {
+  db.runQueryWithValues('SELECT userid FROM users WHERE email = $1',
+    [data.email], (err, res) => {
+      if (!err) {
+        function login() {
+          db.runQueryWithValues("SELECT auth.userid, user_role.role FROM auth FULL OUTER JOIN user_role ON auth.userid = user_role.userid \
+          WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [data.email], (err, res) => {
+            jwt.signToken({ userid: res.rows[0].userid, role: res.rows[0].role }, null, (err, token) => {
+              if (!err) {
+                callback(null, token)
+              }
+            })
+          })
+        }
+        if (res.rowCount == 1) {
+          login()
+          
+        } else {
+          //create account and login
+          const queries = [
+            { text: "INSERT INTO users (name, surname, email, regdate, email_confirmed) VALUES($1, $2, $3, NOW(), true)",
+            values: [data.first_name, data.last_name, data.email] },
+            { text: "INSERT INTO auth (userid) VALUES((SELECT currval('users_userid_seq')))", values: []},
+            { text: "INSERT INTO user_role (userid, role) VALUES((SELECT currval('users_userid_seq')), $1)", values: [0]}
+          ]
+          db.runTransactions(queries, (err, res) => {
+            if (!err) {
+              login()
+            } else {
+              console.log(err)
+              callback("Failed to save information", null)
+            }
+          })
+        }
       }
     })
 }
@@ -185,34 +223,29 @@ exports.resetPassword = (code, password, callback) => {
 }
 
 function createAccount(json, callback) {
-  db.runQueryWithValues('INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4) RETURNING userid',
-    [json.name, json.surname, json.email, json.phone],
-    (err, res) => {
-      if (!err) {
-        const userid = res.rows[0].userid
-        pswdHash.hash(json.password, (err, hash) => {
-          if (hash != null) {
-            json.pswdHash = hash
-            const confirmationLink = generateActivationLink(json.email)
-            const queries = [
-              { text: "INSERT INTO auth (userid, password) VALUES($1, $2)", values: [userid, json.pswdHash]},
-              { text: "INSERT INTO user_role (userid, role) VALUES($1, $2)", values: [userid, 0]},
-              { text: "INSERT INTO confirmation_codes (type, code, userid) VALUES($1, $2, $3)", values: [0, confirmationLink, userid] }
-            ]
-            db.runTransactions(queries, (err, res) => {
-              if (!err) {
-                const mailer = require('../utils/mailer/mailer')
-                mailer.sendEmailConfirmationLink(json.email, confirmationLink)
-                callback(null, true)
-              } else {
-                callback("Failed to save information", null)
-              }
-            })
-          }
-        })
-      } else {
-        callback(err, false);
-      }
+  pswdHash.hash(json.password, (err, hash) => {
+    if (hash != null) {
+      json.pswdHash = hash
+      const confirmationLink = generateActivationLink(json.email)
+      const queries = [
+        { text: "INSERT INTO users (name, surname, email, regdate, phone) VALUES($1, $2, $3, NOW(), $4)",
+        values: [json.name, json.surname, json.email, json.phone] },
+        { text: "INSERT INTO auth (userid, password) VALUES((SELECT currval('users_userid_seq')), $1)", values: [json.pswdHash]},
+        { text: "INSERT INTO user_role (userid, role) VALUES((SELECT currval('users_userid_seq')), $1)", values: [0]},
+        { text: "INSERT INTO confirmation_codes (type, code, userid) VALUES($1, $2, (SELECT currval('users_userid_seq')))",
+         values: [0, confirmationLink] }
+      ]
+      db.runTransactions(queries, (err, res) => {
+        if (!err) {
+          const mailer = require('../utils/mailer/mailer')
+          mailer.sendEmailConfirmationLink(json.email, confirmationLink)
+          callback(null, true)
+        } else {
+          console.log(err)
+          callback("Failed to save information", null)
+        }
+      })
+    }
   })
 }
 

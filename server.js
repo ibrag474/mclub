@@ -2,8 +2,9 @@ const express = require('express')
 const cors = require('cors')
 const bp = require('body-parser')
 const app = express()
-const {config} = require('./config')
 const accessMgr = require('./utils/accessManager/accessManager')
+const passport = require('passport')
+const FacebookTokenStrategy = require('passport-facebook-token')
 
 const advertsRouter = require('./routes/adverts')
 const authRouter = require('./routes/auth')
@@ -17,12 +18,20 @@ app.use(cors())
 //decode jwt
 app.use(accessMgr.checkToken)
 
-app.use('/api/adverts', advertsRouter)
-app.use('/api/auth', authRouter)
-app.use('/api/user', userRouter)
+passport.use(new FacebookTokenStrategy({
+    clientID: process.env.facebook_client_id,
+    clientSecret: process.env.facebook_client_secret,
+  }, function(accessToken, refreshToken, profile, done) {
+    return done('', profile._json, '')
+  }
+))
 
-app.listen(config.port, "localhost", () => {
-    console.log(`Mclub running on port ${config.port}`)
+app.use('/adverts', advertsRouter)
+app.use('/auth', authRouter)
+app.use('/user', userRouter)
+
+app.listen(process.env.port, process.env.host, () => {
+    console.log(`Mclub running on port ${process.env.port}`)
 })
 
 module.exports = app

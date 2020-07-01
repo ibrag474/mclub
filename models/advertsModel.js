@@ -1,5 +1,25 @@
 const db = require('../utils/db/db')
 const { ImageManager } = require('../utils/fileUpload/imageManager')
+const { errCodes } = require('../errCodes')
+
+exports.getOwner = (userid, advertid, callback) => {
+    const query = {
+        text: "SELECT advertid FROM adverts WHERE advertid = $1 AND userid = $2",
+        values: [advertid, userid]
+    }
+    db.runQuery(query, (err, result) => {
+        if (!err) {
+            if (result.rowCount == 1) {
+                callback(true)
+            } else {
+                callback(false)
+            }
+        } else {
+            console.log(err)
+            callback(false)
+        }
+    })
+}
 
 exports.getLatestAdverts = (callback) => {
     const query = {
@@ -156,20 +176,29 @@ exports.postAdvert = (user, details, callback) => {
         [details.title, details.description, details.category], (err, res) => {
             if (!err) {
                 if (res.rowCount == 0) {
-                    const query = {
-                        text: "INSERT INTO adverts (title, description, category_id, priceincents, userid, document_vectors, city, uploaddate) \
-                    VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)), $6, NOW()) \
-                    RETURNING advertid",
-                        values: [details.title, details.description, details.category, Math.round(details.priceincents + Number.EPSILON), user.userid, details.city]
-                    }
-                    db.runQuery(query, (err, success) => {
+                    db.runQueryWithValues('SELECT phone FROM users WHERE userid = $1',
+                    [user.userid], (err, res) => {
                         if (!err) {
-                            let images = new ImageManager()
-                            images.uploadImages(success.rows[0].advertid, details.images)
-                            callback(err, "Advertisement successfully created.")
-                        } else {
-                            console.log(err)
-                            callback("Failed to save.", null)
+                            if (res.rows[0].phone != null) {
+                                const query = {
+                                    text: "INSERT INTO adverts (title, description, category_id, priceincents, userid, document_vectors, city, uploaddate) \
+                                        VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)), $6, NOW()) \
+                                        RETURNING advertid",
+                                    values: [details.title, details.description, details.category, Math.round(details.priceincents + Number.EPSILON), user.userid, details.city]
+                                }
+                                db.runQuery(query, (err, success) => {
+                                    if (!err) {
+                                        let images = new ImageManager()
+                                        images.uploadImages(success.rows[0].advertid, details.images)
+                                        callback(err, "Advertisement successfully created.")
+                                    } else {
+                                        console.log(err)
+                                        callback("Failed to save.", null)
+                                    }
+                                })
+                            } else {
+                                callback('Account without assigned phone number.', {code: errCodes[2]})
+                            }
                         }
                     })
                 } else {
@@ -204,10 +233,10 @@ exports.editAdvert = (user, details, callback) => {
         })
 }
 
-exports.deleteAdvert = (user, advertid, callback) => {
+exports.deleteAdvert = (advertid, callback) => {
     const query = {
-        text: "DELETE FROM adverts WHERE userid = $1 AND advertid = $2",
-        values: [user.userid, advertid]
+        text: "DELETE FROM adverts WHERE advertid = $1",
+        values: [advertid]
     }
     db.runQuery(query, (err, success) => {
         if (!err) {

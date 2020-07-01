@@ -1,6 +1,26 @@
 const authModel = require('../models/authModel')
 const { checkProperties } = require('../utils/checkProperties')
 
+exports.facebook = (req, res) => {
+    authModel.loginWithFacebook(req.user, (err, result) => {
+        if (!err) {
+            res.json({
+                success: {
+                    message: 'Logged in successfully.',
+                    token: result
+                }
+            })
+        } else {
+            res.status(401).json({
+                "error": {
+                    "message": err,
+                    "details": response
+                }
+            })
+        }
+    })
+}
+
 exports.login = (req, res) => {
     const json = req.body
     const props = ["email", "password"]
