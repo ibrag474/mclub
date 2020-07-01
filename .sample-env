@@ -1,6 +1,7 @@
 facebook_client_id=
 facebook_client_secret=
 host=
+domain=
 port=
 protocol=
 
