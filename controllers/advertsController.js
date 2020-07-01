@@ -120,7 +120,7 @@ exports.postAdvert = (req, res) => {
             if (!err) {
                 res.json({ success: { message: message } })
             } else {
-                res.status(403).json({ error: { message: "Failed to create advert.", exception: err } });
+                res.status(403).json({ error: { message: "Failed to create advert.", exception: err, details: message } });
             }
         })
     } else {

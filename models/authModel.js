@@ -48,7 +48,7 @@ exports.loginWithFacebook = (data, callback) => {
         } else {
           //create account and login
           const queries = [
-            { text: "INSERT INTO users (name, surname, email, regdate) VALUES($1, $2, $3, NOW())",
+            { text: "INSERT INTO users (name, surname, email, regdate, email_confirmed) VALUES($1, $2, $3, NOW(), true)",
             values: [data.first_name, data.last_name, data.email] },
             { text: "INSERT INTO auth (userid) VALUES((SELECT currval('users_userid_seq')))", values: []},
             { text: "INSERT INTO user_role (userid, role) VALUES((SELECT currval('users_userid_seq')), $1)", values: [0]}
