@@ -20,8 +20,8 @@ app.use(cors())
 app.use(accessMgr.checkToken)
 
 passport.use(new FacebookTokenStrategy({
-    clientID: "882640422248032",
-    clientSecret: "4d12ab9bc1c2ecdad776a7b47de5bc92",
+    clientID: process.env.facebook_client_id,
+    clientSecret: process.env.facebook_client_secret,
   }, function(accessToken, refreshToken, profile, done) {
     return done('', profile._json, '')
   }
@@ -31,8 +31,8 @@ app.use('/adverts', advertsRouter)
 app.use('/auth', authRouter)
 app.use('/user', userRouter)
 
-app.listen(config.port, "localhost", () => {
-    console.log(`Mclub running on port ${config.port}`)
+app.listen(process.env.port, process.env.host, () => {
+    console.log(`Mclub running on port ${process.env.port}`)
 })
 
 module.exports = app
