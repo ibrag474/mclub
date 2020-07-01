@@ -26,9 +26,9 @@ passport.use(new FacebookTokenStrategy({
   }
 ))
 
-app.use('/adverts', advertsRouter)
-app.use('/auth', authRouter)
-app.use('/user', userRouter)
+app.use('/api/adverts', advertsRouter)
+app.use('/api/auth', authRouter)
+app.use('/api//user', userRouter)
 
 app.listen(process.env.port, process.env.host, () => {
     console.log(`Mclub running on port ${process.env.port}`)
