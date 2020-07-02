@@ -9,13 +9,13 @@ const unauthorizedList = {
 	],
 	
 	POST: [
-		"/api//auth/facebook",
-		"/api//auth/login",
-		"/api//auth/register",
-		"/api//auth/confirm_email",
-		"/api//auth/resend_email_confirmation",
-		"/api//auth/forgot_password",
-		"/api//auth/reset_password"
+		"/api/auth/facebook",
+		"/api/auth/login",
+		"/api/auth/register",
+		"/api/auth/confirm_email",
+		"/api/auth/resend_email_confirmation",
+		"/api/auth/forgot_password",
+		"/api/auth/reset_password"
 	],
 	
 	PUT : [],
