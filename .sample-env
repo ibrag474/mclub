@@ -10,3 +10,6 @@ db_host=
 database=
 password=
 port=
+
+jwt_secret=
+jwt_expiresIn=

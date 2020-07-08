@@ -1,11 +1,11 @@
 const jwt = require('jsonwebtoken')
 
-const secretKey = 'GjUnrsSbDILiJymIaq9Z5FcwCh4oga58OIdRiGlcU6i7f9sXvY07fpFPbgMsQ2pJ'
+const secretKey = process.env.jwt_secret
 
 exports.signToken = (userData, options, callback) => {
     let _options
     if (options == null)
-        _options = {expiresIn: 9900} // change to 900 in master
+        _options = {expiresIn: process.env.jwt_expiresIn}
     else _options = options
     jwt.sign(userData, secretKey, _options, callback)
 }
