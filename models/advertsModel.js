@@ -57,11 +57,11 @@ exports.loadCategories = (callback) => {
     })
 }
 
-exports.getMyAdverts = (user, callback) => {
+exports.getMyAdverts = (details, callback) => {
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.priceincents FROM adverts \
-        WHERE userid = $1",
-        values: [user]
+        WHERE userid = $1 ORDER BY uploaddate DESC LIMIT 16 OFFSET $2",
+        values: [details.userid, details.cursor]
     }
     db.runQuery(query, (err, adverts) => {
         if (!err) {
@@ -106,6 +106,9 @@ exports.searchAdverts = (details, callback) => {
         query.text += " AND city = $" + (query.values.length + 1)
         query.values.push(details.city)
     }
+    query.text += " ORDER BY uploaddate DESC"
+    query.text += ` LIMIT 16 OFFSET $${query.values.length + 1}`
+    query.values.push(details.cursor)
     db.runQuery(query, (err, adverts) => {
         if (!err) {
             let imgManager = new ImageManager()
@@ -118,27 +121,6 @@ exports.searchAdverts = (details, callback) => {
         } else {
             console.log(err)
             callback("Failed to run search", null)
-        }
-    })
-}
-
-exports.getAdvertsByCategory = (details, callback) => {
-    const query = {
-        text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents FROM adverts WHERE category_id = $1",
-        values: [details.category]
-    }
-    db.runQuery(query, (err, adverts) => {
-        if (!err) {
-            let imgManager = new ImageManager()
-            imgManager.loadImage(adverts.rows, (imgs) => {
-                imgs.forEach((img, index) => {
-                    adverts.rows[index].image = img
-                });
-                callback(null, adverts.rows)
-            })
-        } else {
-            console.log(err)
-            callback("Failed to load adverts.", null)
         }
     })
 }

@@ -41,7 +41,12 @@ exports.getLatestAdverts = (req, res) => {
 }
 
 exports.getMyAdverts = (req, res) => {
-    advertsModel.getMyAdverts(req.user.userid, (err, myAdverts) => {
+    const details = {userid: req.user.userid, cursor: req.query.cursor}
+    if (typeof details.cursor !== "number" && details.cursor < 1) {
+        details.cursor = 0
+    }
+
+    advertsModel.getMyAdverts(details, (err, myAdverts) => {
         if (!err) {
             res.json({ adverts: myAdverts })
         } else {
@@ -52,6 +57,10 @@ exports.getMyAdverts = (req, res) => {
 
 exports.searchAdverts = (req, res) => {
     const details = req.query
+    if (typeof details.cursor !== "number" && details.cursor < 1) {
+        details.cursor = 0
+    }
+
     if (details.hasOwnProperty("query")) {
         if (details.query.length > 0) {
             details.query.split(" ").forEach((word, index) => {
@@ -62,31 +71,14 @@ exports.searchAdverts = (req, res) => {
             delete details.query
         }
     }
-    if (details.hasOwnProperty("query") || details.hasOwnProperty("category") || details.hasOwnProperty("minPrice") 
-    || details.hasOwnProperty("maxPrice") || details.hasOwnProperty("city")) {
-        advertsModel.searchAdverts(details, (err, adverts) => {
-            if (!err) {
-                res.json({ adverts: adverts })
-            } else {
-                res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
-            }
-        })
-    } else {
-        res.status(403).json({ error: { message: "No search parameters." } })
-    }
-}
-
-exports.getAdvertsByCategory = (req, res) => {
-    const details = req.query
-    if (checkProperties(["category"], details)) {
-        advertsModel.getAdvertsByCategory(details, (err, adverts) => {
-            if (!err) {
-                res.json({ adverts: adverts })
-            } else {
-                res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
-            }
-        })
-    }
+    
+    advertsModel.searchAdverts(details, (err, adverts) => {
+        if (!err) {
+            res.json({ adverts: adverts })
+        } else {
+            res.status(404).json({ error: { message: "Failed to load adverts.", exception: err } });
+        }
+    }) 
 }
 
 exports.getCategories = (req, res) => {
