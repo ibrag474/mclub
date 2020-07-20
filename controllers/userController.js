@@ -37,6 +37,26 @@ exports.editProfile = (req, res) => {
     }
 }
 
+exports.bookmarkAdvert = (req, res) => {
+    const details = req.body
+    userModel.bookmarkAdvert(req.user.userid, details.advertid, (err, result) => {
+        if (!err) {
+            res.json({
+                success: {
+                    message: result
+                }
+            })
+        } else {
+            res.status(403).json({
+                error: {
+                    message: err,
+                    exception: result
+                }
+            })
+        }
+    })
+}
+
 exports.deleteProfile = (req, res) => {
     userModel.deleteProfile(req.user.userid, req.get('token'), (err, success) => {
         if (!err) {
@@ -47,6 +67,24 @@ exports.deleteProfile = (req, res) => {
             })
         } else {
             res.status(404).json({
+                error: {
+                    message: err
+                }
+            })
+        }
+    })
+}
+
+exports.removeAdvertBookmark = (req, res) => {
+    userModel.removeAdvertBookmark(req.user.userid, req.body.advertid, (err, result) => {
+        if (!err) {
+            res.json({
+                success: {
+                    message: "Bookmark removed successfully."
+                }
+            })
+        } else {
+            res.status(403).json({
                 error: {
                     message: err
                 }

@@ -1,6 +1,43 @@
 const db = require('../utils/db/db')
 const { errCodes } = require('../errCodes')
 
+exports.bookmarkAdvert = (userid, advertid, callback) => {
+    db.runQueryWithValues("SELECT advertid FROM adverts WHERE advertid = $1", [advertid], (err, res) => {
+        if (!err) {
+            if (res.rowCount == 1) {
+                db.runQueryWithValues("SELECT advertid FROM advert_bookmarks WHERE userid = $1 AND advertid = $2", [userid, advertid], (err, res) => {
+                    if (!err) {
+                        if (res.rowCount == 0) {
+                            const query = {
+                                text: "INSERT INTO advert_bookmarks (advertid, userid) VALUES($1, $2)",
+                                values: [advertid, userid]
+                            }
+                            db.runQuery(query, (err, result) => {
+                                if (!err) {
+                                    callback(null, "Bookmarked successfully.")
+                                } else {
+                                    console.log(err)
+                                    callback("Failed to bookmark", null)
+                                }
+                            })
+                        } else {
+                            callback("Failed to bookmark", "Already bookmarked.")
+                        }
+                    } else {
+                        console.log(err)
+                        callback("Failed to bookmark", null)
+                    }
+                })
+            } else {
+                callback("Failed to bookmark", "Advert does not exist.")
+            }
+        } else {
+            console.log(err)
+            callback("Failed to bookmark", null)
+        }
+    })
+}
+
 exports.getMyProfile = (userid, callback) => {
     const query = {
         text: "SELECT userid, name, surname, email, phone FROM users WHERE userid = $1",
@@ -62,6 +99,21 @@ exports.deleteProfile = (userid, token, callback) => {
         } else {
             console.log(err)
             callback("Failed to log out user.", null)
+        }
+    })
+}
+
+exports.removeAdvertBookmark = (userid, advertid, callback) => {
+    const query = {
+        text: "DELETE FROM advert_bookmarks WHERE userid = $1 AND advertid = $2",
+        values: [userid, advertid]
+    }
+    db.runQuery(query, (err, result) => {
+        if (!err) {
+            callback(null, "Bookmark deleted successfully.")
+        } else {
+            console.log(err)
+            callback("Failed to delete bookmark", null)
         }
     })
 }
