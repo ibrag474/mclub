@@ -21,6 +21,27 @@ exports.getOwner = (userid, advertid, callback) => {
     })
 }
 
+exports.getBookmarkedAdverts = (userid, callback) => {
+    const query = {
+        text: "SELECT advertid, title, category_id, priceincents, userid FROM adverts WHERE advertid IN (SELECT advertid FROM advert_bookmarks WHERE userid = $1)",
+        values: [userid]
+    }
+    db.runQuery(query, (err, adverts) => {
+        if (!err) {
+            let imgManager = new ImageManager()
+            imgManager.loadImage(adverts.rows, (imgs) => {
+                imgs.forEach((img, index) => {
+                    adverts.rows[index].image = img
+                });
+                callback(null, adverts.rows)
+            })
+        } else {
+            console.log(err)
+            callback("Failed to load bookmarks", null)
+        }
+    })
+}
+
 exports.getLatestAdverts = (callback) => {
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.priceincents, adverts.uploaddate FROM adverts ORDER BY adverts.uploaddate DESC LIMIT 10",
