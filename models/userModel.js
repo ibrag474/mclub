@@ -1,6 +1,21 @@
 const db = require('../utils/db/db')
 const { errCodes } = require('../errCodes')
 
+exports.getMyProfile = (userid, callback) => {
+    const query = {
+        text: "SELECT userid, name, surname, email, phone FROM users WHERE userid = $1",
+        values: [userid]
+    }
+    db.runQuery(query, (err, profile) => {
+        if (!err) {
+            callback(null, profile.rows[0])
+        } else {
+            console.log(err)
+            callback("Failed to query profile", null)
+        }
+    })
+}
+
 exports.bookmarkAdvert = (userid, advertid, callback) => {
     db.runQueryWithValues("SELECT advertid FROM adverts WHERE advertid = $1", [advertid], (err, res) => {
         if (!err) {
@@ -34,21 +49,6 @@ exports.bookmarkAdvert = (userid, advertid, callback) => {
         } else {
             console.log(err)
             callback("Failed to bookmark", null)
-        }
-    })
-}
-
-exports.getMyProfile = (userid, callback) => {
-    const query = {
-        text: "SELECT userid, name, surname, email, phone FROM users WHERE userid = $1",
-        values: [userid]
-    }
-    db.runQuery(query, (err, profile) => {
-        if (!err) {
-            callback(null, profile.rows[0])
-        } else {
-            console.log(err)
-            callback("Failed to query profile", null)
         }
     })
 }

@@ -30,6 +30,20 @@ exports.grantAccess = (action, resource) => {
     }
 }
 
+exports.getBookmarkedAdverts = (req, res) => {
+    advertsModel.getBookmarkedAdverts(req.user.userid, (err, adverts) => {
+        if (!err) {
+            res.json({ adverts:  adverts})
+        } else {
+            res.status(404).json({
+                "error": {
+                    "message": err
+                }
+            })
+        }
+    })
+}
+
 exports.getLatestAdverts = (req, res) => {
     advertsModel.getLatestAdverts((err, adverts) => {
         if (!err) {
