@@ -58,17 +58,19 @@ class ImageManager {
                 if (!err) {
                     const imagesDir = this.fileDir + '/' + advertid
                     let files_to_compress_list = []
-                    files.forEach((file, index) => {
-                        files_to_compress_list.push(`${imagesDir}/${index}.jpg`)
-                        fs.writeFile(`${imagesDir}/${index}.jpg`, file, 'base64', err => {
-                            if (!err) {
-                                
-                            } else {
-                                console.log(err)
-                            }
+                    if (files != undefined) {
+                        files.forEach((file, index) => {
+                            files_to_compress_list.push(`${imagesDir}/${index}.jpg`)
+                            fs.writeFile(`${imagesDir}/${index}.jpg`, file, 'base64', err => {
+                                if (!err) {
+                                    
+                                } else {
+                                    console.log(err)
+                                }
+                            })
                         })
-                    })
-                    compress(imagesDir, files_to_compress_list)
+                        compress(imagesDir, files_to_compress_list)
+                    }
                 } else {
                     console.log(error)
                 }
@@ -90,18 +92,22 @@ class ImageManager {
                 if (!err) {
                     let file_name = existingfiles.length
                     let files_to_compress_list = []
-                    files.forEach(file => {
-                        files_to_compress_list.push(`${imagesDir}/${file_name}.jpg`)
-                        fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
-                            if (!err) {
-                            } else {
-                                console.log(err)
-                            }
+                    if (files != undefined) {
+                        files.forEach(file => {
+                            files_to_compress_list.push(`${imagesDir}/${file_name}.jpg`)
+                            fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
+                                if (!err) {
+                                } else {
+                                    console.log(err)
+                                }
+                            })
+                            file_name++
                         })
-                        file_name++
-                    })
-                    compress(imagesDir, files_to_compress_list)
-                    callback(null)
+                        compress(imagesDir, files_to_compress_list)
+                        callback(null)
+                    } else {
+                        callback("No files!")
+                    }
                 } else {
                     console.log(err)
                     callback("Unknown error occured.")

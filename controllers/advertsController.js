@@ -146,6 +146,8 @@ exports.editAdvert = (req, res) => {
                 res.status(403).json({ error: { message: "Failed to edit advert." } });
             }
         })
+    } else {
+        res.status(400).json({ error: { message: "Missing properties." } })
     }
 }
 
