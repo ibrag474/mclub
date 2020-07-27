@@ -69,8 +69,6 @@ exports.runQueryAsync = async (query) => {
     client.release()
   }
 }
-<<<<<<< HEAD
-=======
 
 exports.runQueryWithValuesAsync = async (query, values) => {
   const client = await pool.connect()
@@ -81,4 +79,3 @@ exports.runQueryWithValuesAsync = async (query, values) => {
     client.release()
   }
 }
->>>>>>> development
