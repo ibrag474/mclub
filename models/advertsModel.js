@@ -178,6 +178,13 @@ exports.getAdvert = (details, callback) => {
 }
 
 exports.postAdvert = (user, details, callback) => {
+    /*db.runQueryAsync('SELECT * FROM adverts')
+    .then((res) => {
+        console.log(res)
+    })
+    .catch((err) => {
+        console.log(err)
+    })*/
     db.runQueryWithValues('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category_id= $3',
         [details.title, details.description, details.category], (err, res) => {
             if (!err) {
