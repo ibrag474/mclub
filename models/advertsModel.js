@@ -233,46 +233,6 @@ exports.postAdvert = (user, details, callback) => {
             console.log(err)
             callback("Try again later.", null)
         })
-    /*db.runQueryWithValues('SELECT advertid FROM adverts WHERE title = $1 AND description = $2 AND category_id= $3',
-        [details.title, details.description, details.category], (err, res) => {
-            if (!err) {
-                if (res.rowCount == 0) {
-                    db.runQueryWithValues('SELECT phone FROM users WHERE userid = $1',
-                    [user.userid], (err, res) => {
-                        if (!err) {
-                            if (res.rows[0].phone != null) {
-                                const query = {
-                                    text: "INSERT INTO adverts (title, description, category_id, priceincents, userid, document_vectors, city, uploaddate, with_postbox_price, \
-                                        with_courier_price, with_post_price) \
-                                        VALUES ((SELECT $1::VARCHAR), $2, $3, $4, $5, (to_tsvector($1) || to_tsvector($2)), $6, NOW(), $7, $8, $9) \
-                                        RETURNING advertid",
-                                    values: [details.title, details.description, details.category,
-                                        Math.round(details.priceincents + Number.EPSILON), user.userid,
-                                        details.city, details.with_postbox_price, details.with_courier_price, details.with_post_price]
-                                }
-                                db.runQuery(query, (err, success) => {
-                                    if (!err) {
-                                        let images = new ImageManager()
-                                        images.uploadImages(success.rows[0].advertid, details.images)
-                                        callback(err, "Advertisement successfully created.")
-                                    } else {
-                                        console.log(err)
-                                        callback("Failed to save.", null)
-                                    }
-                                })
-                            } else {
-                                callback('Account without assigned phone number.', {code: errCodes[2]})
-                            }
-                        }
-                    })
-                } else {
-                    callback("Dublicate found.", null)
-                }
-            } else {
-                console.log(err)
-                callback("Try again later.", null)
-            }
-        })*/
 }
 
 exports.editAdvert = (user, details, callback) => {
