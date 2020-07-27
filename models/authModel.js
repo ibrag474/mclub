@@ -4,6 +4,7 @@ const jwt = require('../utils/jwt/jwt')
 const { errCodes } = require('../errCodes')
 
 exports.login = (email, pswd, callback) => {
+  email = email.toLowerCase()
   db.runQueryWithValues("SELECT auth.userid, auth.password, users.email_confirmed, user_role.role FROM auth FULL OUTER JOIN users ON auth.userid = users.userid \
       FULL OUTER JOIN user_role ON auth.userid = user_role.userid WHERE auth.userid = (SELECT userid FROM users WHERE email = $1)", [email], (err, res) => {
       if (!err && res.rowCount == 1) {
@@ -29,6 +30,7 @@ exports.login = (email, pswd, callback) => {
 }
 
 exports.loginWithFacebook = (data, callback) => {
+  data.email = data.email.toLowerCase()
   db.runQueryWithValues('SELECT userid FROM users WHERE email = $1',
     [data.email], (err, res) => {
       if (!err) {
@@ -67,6 +69,7 @@ exports.loginWithFacebook = (data, callback) => {
 }
 
 exports.register = (json, callback) => {
+  json.email = json.email.toLowerCase()
   db.runQueryWithValues('SELECT userid FROM users WHERE email = $1',
     [json.email], (err, res) => {
       if (!err) {

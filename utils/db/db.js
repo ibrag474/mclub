@@ -57,3 +57,15 @@ exports.runTransactions = (queryArray, callback) => {
     callback(e.stack, null)
   })
 }
+
+//async versions
+
+exports.runQueryAsync = async (query) => {
+  const client = await pool.connect()
+  try {
+    const result = await client.query(query)
+    return result
+  } finally {
+    client.release()
+  }
+}
