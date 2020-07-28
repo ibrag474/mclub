@@ -54,6 +54,7 @@ class ImageManager {
 
     uploadImages(advertid, files) {
         if (!fs.existsSync(`${this.fileDir}/${advertid}`)) {
+            files = files.slice(0, 8)
             fs.mkdir(this.fileDir + '/' + advertid, err => {
                 if (!err) {
                     const imagesDir = this.fileDir + '/' + advertid
@@ -90,23 +91,27 @@ class ImageManager {
         function addImages() {
             fs.readdir(imagesDir, (err, existingfiles) => {
                 if (!err) {
-                    let file_name = existingfiles.length
-                    let files_to_compress_list = []
-                    if (files != undefined) {
-                        files.forEach(file => {
-                            files_to_compress_list.push(`${imagesDir}/${file_name}.jpg`)
-                            fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
-                                if (!err) {
-                                } else {
-                                    console.log(err)
-                                }
+                    if ((existingfiles.length + files.length) <= 8) {
+                        let file_name = existingfiles.length
+                        let files_to_compress_list = []
+                        if (files != undefined) {
+                            files.forEach(file => {
+                                files_to_compress_list.push(`${imagesDir}/${file_name}.jpg`)
+                                fs.writeFile(`${imagesDir}/${file_name}.jpg`, file, 'base64', err => {
+                                    if (!err) {
+                                    } else {
+                                        console.log(err)
+                                    }
+                                })
+                                file_name++
                             })
-                            file_name++
-                        })
-                        compress(imagesDir, files_to_compress_list)
-                        callback(null)
+                            compress(imagesDir, files_to_compress_list)
+                            callback(null)
+                        } else {
+                            callback("No files!")
+                        }
                     } else {
-                        callback("No files!")
+                        callback("Limit of 8 uploaded images exceeded!")
                     }
                 } else {
                     console.log(err)

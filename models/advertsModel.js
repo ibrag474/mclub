@@ -291,8 +291,7 @@ exports.addAdvertImages = (details, callback) => {
                         if (!err) {
                             callback(null, "ok")
                         } else {
-                            console.log(err)
-                            callback("Failed to add images", null)
+                            callback(err, null)
                         }
                     })
                 } else {

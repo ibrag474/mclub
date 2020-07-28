@@ -90,6 +90,7 @@ exports.deleteProfile = (userid, token, callback) => {
                     db.runQuery("DELETE FROM user_role WHERE userid =" + userid, (err, res) => { })
                     db.runQuery("DELETE FROM auth WHERE userid =" + userid, (err, res) => { })
                     db.runQuery("DELETE FROM adverts WHERE userid =" + userid, (err, res) => { })
+                    db.runQuery("DELETE FROM advert_bookmarks WHERE userid =" + userid, (err, res) => { })
                     callback(null, "Profile deleted successfully.")
                 } else {
                     console.log(err)
