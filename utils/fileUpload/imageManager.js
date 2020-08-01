@@ -130,12 +130,16 @@ class ImageManager {
         fs.readdir(delDir, (err, files) => {
             if (!err) {
                 if (files.length > 0) {
+                    let fileNumber = files.length
                     files.forEach(file => {
                         fs.unlink(delDir + '/' + file, (err) => {
+                            fileNumber--
                             if (!err) {
-                                fs.rmdir(delDir, (err) => {
-                                    if (err) console.log(err)
-                                })
+                                if (fileNumber == 0) {
+                                    fs.rmdir(delDir, (err) => {
+                                        if (err) console.log(err)
+                                    })
+                                }
                             } else {
                                 console.log(err)
                             }
