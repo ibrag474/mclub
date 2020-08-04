@@ -1,5 +1,6 @@
 const db = require('../utils/db/db')
 const { errCodes } = require('../errCodes')
+const pswdHash = require('../utils/hashPswd')
 
 exports.getMyProfile = (userid, callback) => {
     const query = {
@@ -78,30 +79,37 @@ exports.editProfile = (details, callback) => {
     }
 }
 
-exports.deleteProfile = (userid, token, callback) => {
-    const query = {
-        text: "INSERT INTO jwt_blacklist(jwt, creation_date) VALUES($1, NOW())",
-        values: [token]
-    }
-    db.runQuery(query, (err, success) => {
-        if (!err) {
-            db.runQuery("DELETE FROM users WHERE userid =" + userid, (err, success) => {
-                if (!err) {
-                    db.runQuery("DELETE FROM user_role WHERE userid =" + userid, (err, res) => { })
-                    db.runQuery("DELETE FROM auth WHERE userid =" + userid, (err, res) => { })
-                    db.runQuery("DELETE FROM adverts WHERE userid =" + userid, (err, res) => { })
-                    db.runQuery("DELETE FROM advert_bookmarks WHERE userid =" + userid, (err, res) => { })
-                    callback(null, "Profile deleted successfully.")
+exports.deleteProfile = (userid, pswd, token, callback) => {
+    db.runQueryWithValuesAsync("SELECT password FROM auth WHERE userid = $1",
+        [userid])
+        .then(res => {
+            pswdHash.compare(pswd, res.rows[0].password, (err, match) => {
+                if (match) {
+                    const queries = [
+                        {text: "INSERT INTO jwt_blacklist(jwt, creation_date) VALUES($1, NOW())", values: [token]},
+                        {text: "DELETE FROM users WHERE userid = $1", values: [userid]},
+                        {text: "DELETE FROM user_role WHERE userid = $1", values: [userid]},
+                        {text: "DELETE FROM auth WHERE userid = $1", values: [userid]},
+                        {text: "DELETE FROM adverts WHERE userid = $1", values: [userid]},
+                        {text: "DELETE FROM advert_bookmarks WHERE userid = $1", values: [userid]}
+                    ]
+                
+                    db.runTransactions(queries, (err, res) => {
+                        if (!err) {
+                            callback(null, true)
+                          } else {
+                            console.log(err)
+                            callback("Failed to delete account.", null)
+                          }
+                    })
                 } else {
-                    console.log(err)
-                    callback("Failed to delete profile", null)
+                    callback('Incorrect password. Try again.', null)
                 }
             })
-        } else {
-            console.log(err)
-            callback("Failed to log out user.", null)
-        }
-    })
+        })
+        .catch(err => {
+            callback('Failed to check password. Try again later.', null)
+        })
 }
 
 exports.removeAdvertBookmark = (userid, advertid, callback) => {
