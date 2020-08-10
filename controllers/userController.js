@@ -58,7 +58,7 @@ exports.bookmarkAdvert = (req, res) => {
 }
 
 exports.deleteProfile = (req, res) => {
-    userModel.deleteProfile(req.user.userid, req.get('token'), (err, success) => {
+    userModel.deleteProfile(req.user.userid, req.body.password, req.get('token'), (err, success) => {
         if (!err) {
             res.json({
                 success: {
