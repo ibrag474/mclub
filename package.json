@@ -1,0 +1,36 @@
+{
+  "name": "mclub",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node -r dotenv/config server.js",
+    "dev": "nodemon -r dotenv/config server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibrag474/mclub.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ibrag474/mclub/issues"
+  },
+  "homepage": "https://github.com/ibrag474/mclub#readme",
+  "dependencies": {
+    "bcrypt": "^4.0.1",
+    "cors": "^2.8.5",
+    "dotenv": "^8.2.0",
+    "express": "^4.17.1",
+    "imagemin": "^7.0.1",
+    "imagemin-mozjpeg": "^9.0.0",
+    "jsonwebtoken": "^8.5.1",
+    "nodemailer": "^6.4.8",
+    "nodemon": "^2.0.4",
+    "passport": "^0.4.1",
+    "passport-facebook-token": "^4.0.0",
+    "pg": "^7.18.2",
+    "sharp": "^0.25.4"
+  }
+}
