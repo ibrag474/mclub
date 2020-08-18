@@ -1,7 +1,6 @@
 const advertsModel = require('../models/advertsModel')
 const { checkProperties } = require('../utils/checkProperties')
 const { roles } = require('../utils/accessManager/roles')
-const e = require('express')
 
 exports.grantAccess = (action, resource) => {
     return async (req, res, next) => {

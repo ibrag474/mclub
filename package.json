@@ -26,10 +26,11 @@
     "imagemin": "^7.0.1",
     "imagemin-mozjpeg": "^9.0.0",
     "jsonwebtoken": "^8.5.1",
-    "nodemailer": "^6.4.10",
+    "nodemailer": "^6.4.11",
     "nodemon": "^2.0.4",
     "passport": "^0.4.1",
     "passport-facebook-token": "^4.0.0",
-    "pg": "^7.18.2"
+    "pg": "^7.18.2",
+    "sharp": "^0.25.4"
   }
 }
