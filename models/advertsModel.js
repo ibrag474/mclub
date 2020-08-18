@@ -150,30 +150,32 @@ exports.getAdvert = (details, callback) => {
     const query = {
         text: "SELECT adverts.advertid, adverts.title, adverts.description, adverts.priceincents, adverts.uploadDate, adverts.category_id, \
         advert_category.name AS category_name, adverts.city, adverts.with_postbox_price, adverts.with_courier_price,\
-        adverts.with_post_price, users.name, users.phone FROM adverts \
+        adverts.with_post_price, adverts.views, users.name, users.phone FROM adverts \
         INNER JOIN users ON adverts.userid = users.userid INNER JOIN advert_category ON adverts.category_id = advert_category.id \
         WHERE adverts.advertid = $1",
         values: [details.advertid]
     }
-    db.runQuery(query, (err, advert) => {
-        if (!err) {
-            if (advert.rowCount > 0) {
-                let imgManager = new ImageManager()
-                imgManager.loadImages([advert.rows[0].advertid], (err, images) => {
-                    if (!err) {
-                        advert.rows[0].images = images
-                        callback(null, advert.rows[0])
-                    } else {
-                        callback(err, null)
-                    }
-                })
-            } else {
-                callback("Advert not found.")
-            }
+    db.runQueryAsync(query)
+    .then(advert => {
+        if (advert.rowCount > 0) {
+            let imgManager = new ImageManager()
+            imgManager.loadImages([advert.rows[0].advertid], (err, images) => {
+                if (!err) {
+                    advert.rows[0].images = images
+                    db.runQueryWithValuesAsync('UPDATE adverts SET views= $1 WHERE advertid = $2', [advert.rows[0].views + 1, advert.rows[0].advertid])
+                    .then(res => { callback(null, advert.rows[0]) })
+                    .catch(err => { })
+                } else {
+                    callback(err, null)
+                }
+            })
         } else {
-            console.log(err)
-            callback("Failed to load advert.", null)
+            callback("Advert not found.")
         }
+    })
+    .catch(err => {
+        console.log(err)
+        callback("Failed to load advert.", null)
     })
 }
 
